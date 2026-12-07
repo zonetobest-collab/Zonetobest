@@ -9,6 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Best Zone Management</title>
+<meta name="bzm-version" content="1.1-daily-report-safe">
 <style>
 :root{--bg:#f3f5f7;--sf:#fff;--tx:#111827;--mu:#6b7280;--ln:#e5e7eb;--ac:#0f766e;--ac2:#e6f4f2;--b:#1d4ed8;--bb:#dbeafe;--z:#b45309;--zb:#fef3c7;--gn:#047857;--gb:#d1fae5;--rd:#b91c1c;--rb:#fee2e2;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1117;--sf:#161b22;--tx:#e6edf3;--mu:#8b949e;--ln:#30363d;--ac:#2dd4bf;--ac2:#0f2f2b;--b:#93c5fd;--bb:#172554;--z:#fcd34d;--zb:#3b2a06;--gn:#34d399;--gb:#0d3326;--rd:#f87171;--rb:#3b1517;color-scheme:dark}}
@@ -43,6 +44,8 @@ header h1{margin:0;font-size:20px}header p{margin:2px 0 0;color:var(--mu);font-s
 .mh{font-weight:600;font-size:13px;color:var(--mu);margin:8px 0 0}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 6px;text-align:left;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600}
 .tb{overflow-x:auto}
+.dailyHero{background:linear-gradient(135deg,var(--ac2),var(--sf));border-color:var(--ac)}
+.dailyTotal{font-size:28px;font-weight:800;margin-top:2px}.dailyGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dailyMini{padding:10px;border:1px solid var(--ln);border-radius:12px;background:var(--sf)}.dailyMini .v{font-size:18px;font-weight:700}.dailyShop{border-left:4px solid var(--ac)}.dailyShop.zone{border-left-color:var(--z)}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--sf);border-top:1px solid var(--ln);z-index:6;padding-bottom:env(safe-area-inset-bottom,0px)}
 nav .n{max-width:640px;margin:auto;display:grid}
 nav button{font:inherit;font-size:11px;background:none;border:0;padding:8px 2px 10px;color:var(--mu);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -170,8 +173,8 @@ const TX = {
   soldBy: ["{0}'s, sold by {1}", "{0} का, {1} ने बेचा"], fromAll: ["From all sales and settlements", "सारी सेल और सेटलमेंट जोड़कर"],
   statement: ["Download statement (CSV)", "स्टेटमेंट डाउनलोड (CSV)"],
   // reports
-  rBrand: ["Brand / model", "ब्रांड/मॉडल"], rWho: ["Who sold whose", "किसने किसका बेचा"], rAge: ["Ageing stock", "पड़ा स्टॉक"],
-  rClose: ["Daily closing", "दिन का closing"], rPeople: ["By person", "सेल किसने की"], rFin: ["Finance pending", "फाइनेंस बाकी"],
+  rDaily: ["Daily report", "डेली रिपोर्ट"], rBrand: ["Brand / model", "ब्रांड/मॉडल"], rWho: ["Who sold whose", "किसने किसका बेचा"], rAge: ["Ageing stock", "पड़ा स्टॉक"],
+  rClose: ["Daily closing", "दिन का closing"], dailyReport: ["Daily Report", "डेली रिपोर्ट"], rPeople: ["By person", "सेल किसने की"], rFin: ["Finance pending", "फाइनेंस बाकी"],
   month: ["Month", "महीना"], stockB: ["Best's (in Zone)", "Best का (Zone में)"], stockZ: ["Zone's (in Best)", "Zone का (Best में)"],
   soldN: ["Sold", "बिके"], avgRate: ["Avg rate", "औसत रेट"], profit: ["Profit", "प्रॉफ़िट"], total: ["Total", "कुल"],
   sold: ["Sold", "बिका"], view: ["View", "देखें"], received: ["Mark received", "पैसा मिला"], receivedOk: ["Received", "मिल गया"],
@@ -416,6 +419,7 @@ function vHome() {
     <div class="it"><span>${t("old15")}</span><span class="bd ${old ? "r" : "g"}">${old}</span></div>
     <div class="it"><span>${t("finPend")}</span><span class="bd">${finP}</span></div></div>`;
   h += `<div class="g2"><button class="btn w2" onclick="go('sale')">🛒 ${t("newSale")}</button>${can("entry") ? `<button class="btn o w2" onclick="go('entry')">➕ ${t("newEntry")}</button>` : ""}</div>`;
+  if (can("reports")) h += `<button class="btn w2" style="margin-top:8px" onclick="rTab='daily';rDay=today();go('rep')">📊 ${t("dailyReport")}</button>`;
   const rec = [...S].sort((a, b) => (b.at || 0) - (a.at || 0)).filter(s => role() !== "promoter" || s.by === emailKey()).slice(0, 8);
   h += `<div class="card" style="margin-top:10px"><b>${t("recent")}</b>${rec.map(saleRow).join("") || `<div class="sub">${t("noneYet")}</div>`}</div>`;
   return h;
@@ -697,10 +701,34 @@ function stmt() {
 let rTab = "brand", rMonth = today().slice(0, 7), rDay = today();
 function vRep() {
   if (!can("reports")) return `<div class="em">${t("noAccess")}</div>`;
-  const seg = `<div class="seg" style="margin-bottom:10px">${[["brand", "rBrand"], ["who", "rWho"], ["age", "rAge"], ["close", "rClose"], ["people", "rPeople"], ["fin", "rFin"]].map(([k, l]) => `<button class="${rTab === k ? "on" : ""}" onclick="rTab='${k}';draw()">${t(l)}</button>`).join("")}</div>`;
-  return seg + ({ brand: rBrand, who: rWho, age: rAge, close: rClose, people: rPeople, fin: rFin })[rTab]();
+  const seg = `<div class="seg" style="margin-bottom:10px">${[["daily", "rDaily"], ["brand", "rBrand"], ["who", "rWho"], ["age", "rAge"], ["close", "rClose"], ["people", "rPeople"], ["fin", "rFin"]].map(([k, l]) => `<button class="${rTab === k ? "on" : ""}" onclick="rTab='${k}';draw()">${t(l)}</button>`).join("")}</div>`;
+  return seg + ({ daily: rDaily, brand: rBrand, who: rWho, age: rAge, close: rClose, people: rPeople, fin: rFin })[rTab]();
 }
 const monthPick = () => `<div class="row" style="margin-bottom:8px"><span class="sub">${t("month")}</span><input class="in" type="month" value="${rMonth}" onchange="rMonth=this.value;draw()" style="max-width:180px;margin:0"></div>`;
+function rDaily() {
+  const L = S.filter(s => s.date === rDay).sort((a,b) => (a.at||0) - (b.at||0));
+  const make = () => ({ count:0, value:0, cash:0, upi:0, card:0, fin:0, profit:0 });
+  const O = { Best: make(), Zone: make() };
+  let total = make();
+  L.forEach(s => {
+    const shop = O[s.seller] || O.Best;
+    shop.count++; shop.value += +s.rate || 0;
+    total.count++; total.value += +s.rate || 0;
+    (s.pays || []).forEach(p => {
+      const a = +p.a || 0; if (PMK.includes(p.m)) { shop[p.m] += a; total[p.m] += a; }
+    });
+    if (can("profit")) { const pr = profitOf(s); if (pr != null) { shop.profit += pr; total.profit += pr; } }
+  });
+  const money = k => inr(k);
+  const shopCard = (k, title, cls) => `<div class="card dailyShop ${cls}"><div style="display:flex;justify-content:space-between;align-items:center"><b>${title}</b><span class="bd">${O[k].count} ${t("salesN")}</span></div><div class="dailyTotal">${money(O[k].value)}</div><div class="sub">${t("value")}</div><div class="dailyGrid" style="margin-top:10px"><div class="dailyMini"><div class="lb">${t("cash")}</div><div class="v">${money(O[k].cash)}</div></div><div class="dailyMini"><div class="lb">UPI</div><div class="v">${money(O[k].upi)}</div></div><div class="dailyMini"><div class="lb">${t("card")}</div><div class="v">${money(O[k].card)}</div></div><div class="dailyMini"><div class="lb">${t("fin")}</div><div class="v">${money(O[k].fin)}</div></div></div>${can("profit") ? `<div class="it" style="margin-top:6px"><span>${t("profit")}</span><b class="${O[k].profit >= 0 ? "pos" : "neg"}">${money(O[k].profit)}</b></div>` : ""}</div>`;
+  const rows = L.map(s => `<div class="it"><div style="min-width:0"><b>${esc(s.brand)} ${esc(s.model)}</b><div class="sub">${s.date} · ${esc(s.byName || s.by)} · ${esc(s.seller)} · <span class="mono">${s.imei}</span></div></div><div style="text-align:right"><b>${money(s.rate)}</b>${can("profit") && profitOf(s) != null ? `<div class="sub ${profitOf(s) >= 0 ? "pos" : "neg"}">${money(profitOf(s))}</div>` : ""}</div></div>`).join("");
+  const csvRows = [["Date","Shop","Brand","Model","IMEI","Sale Value","Cash","UPI","Card","Finance","Seller","Profit"]];
+  L.forEach(s => { const pay = {cash:0,upi:0,card:0,fin:0}; (s.pays||[]).forEach(p=>{ if(pay[p.m] != null) pay[p.m]+=+p.a||0; }); csvRows.push([s.date,s.seller,s.brand,s.model,'="'+s.imei+'"',s.rate,pay.cash,pay.upi,pay.card,pay.fin,s.byName||s.by,can("profit") ? (profitOf(s) ?? "") : ""]); });
+  return `<div class="card dailyHero"><div class="lb">${t("dailyReport")}</div><div class="row" style="margin-top:6px"><button class="btn o s" onclick="rDay=daysAgo(1);draw()">‹ ${LANG==='hi'?'कल':'Yesterday'}</button><input class="in" type="date" value="${rDay}" onchange="rDay=this.value;draw()" style="margin:0;flex:1"><button class="btn s" onclick="rDay=today();draw()">${LANG==='hi'?'आज':'Today'}</button></div><div class="dailyTotal" style="margin-top:12px">${money(total.value)}</div><div class="sub">${total.count} ${t("salesN")}</div></div>
+  ${shopCard("Best", SHN.Best, "best")}${shopCard("Zone", SHN.Zone, "zone")}
+  <div class="card"><b>${LANG==='hi'?'कुल पेमेंट':'Total payment breakup'}</b><div class="dailyGrid" style="margin-top:8px"><div class="dailyMini"><div class="lb">${t("cash")}</div><div class="v">${money(total.cash)}</div></div><div class="dailyMini"><div class="lb">UPI</div><div class="v">${money(total.upi)}</div></div><div class="dailyMini"><div class="lb">${t("card")}</div><div class="v">${money(total.card)}</div></div><div class="dailyMini"><div class="lb">${t("fin")}</div><div class="v">${money(total.fin)}</div></div></div>${can("profit") ? `<div class="it" style="margin-top:6px"><span>${t("profit")}</span><b class="${total.profit >= 0 ? "pos" : "neg"}">${money(total.profit)}</b></div>` : ""}</div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${LANG==='hi'?'उस दिन की सेल':'Sales on this day'}</b><button class="btn o s" onclick='dl("best-zone-daily-"+rDay+".csv", ${JSON.stringify(csvRows)})'>⬇ CSV</button></div>${rows || `<div class="em">${t("noneYet")}</div>`}</div>`;
+}
 function rBrand() {
   const B = {}, g = (b, m) => ((B[b] = B[b] || {})[m] = B[b][m] || { sB: 0, sZ: 0, n: 0, rev: 0, pr: 0 });
   P.forEach(p => g(p.brand, p.model)[p.owner === "Best" ? "sB" : "sZ"]++);
