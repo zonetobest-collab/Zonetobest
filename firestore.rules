@@ -1,0 +1,72 @@
+rules_version = '2';
+// Best Zone Management — Firestore security rules
+// Paste this whole file in Firebase console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signed()   { return request.auth != null && request.auth.token.email != null
+                                 && request.auth.token.email_verified == true; }
+    function em()       { return request.auth.token.email.lower(); }
+    function userPath() { return /databases/$(database)/documents/users/$(em()); }
+    function isUser()   { return signed() && exists(userPath()); }
+    function me()       { return get(userPath()).data; }
+    function isAdmin()  { return isUser() && me().role == 'admin'; }
+    function isMgr()    { return isUser() && me().role == 'manager'; }
+    function perm(k)    { return isAdmin() || (isMgr() && me().get('perms', {}).get(k, false) == true); }
+    function changed()  { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function setupPath(){ return /databases/$(database)/documents/meta/setup; }
+
+    // First verified login becomes Admin (only once, while meta/setup does not exist)
+    match /meta/setup {
+      allow read: if signed();
+      allow create: if signed() && !exists(setupPath())
+                    && getAfter(userPath()).data.role == 'admin';
+    }
+
+    match /users/{email} {
+      allow read: if signed() && (email == em() || isAdmin());
+      allow create: if isAdmin()
+                    || (signed() && email == em() && !exists(setupPath())
+                        && existsAfter(setupPath()) && request.resource.data.role == 'admin');
+      allow update, delete: if isAdmin();
+    }
+
+    // Shared stock. Doc id = IMEI.
+    match /phones/{imei} {
+      allow read: if isUser();
+      allow create: if isUser() && request.resource.data.st == 'in';
+      allow update: if
+           // anyone: mark an in-stock phone as sold (sale transaction)
+           (isUser() && resource.data.st == 'in' && request.resource.data.st == 'sold'
+              && changed().hasOnly(['st', 'saleId', 'hist']))
+           // anyone: re-enter a phone that was returned earlier
+        || (isUser() && resource.data.st == 'ret' && request.resource.data.st == 'in')
+        || perm('entry') || perm('ret') || perm('edit');
+      allow delete: if isAdmin();
+    }
+
+    // NLC is kept apart so Promoters cannot read it.
+    match /costs/{imei} {
+      allow read: if perm('nlc') || perm('profit') || perm('hisab');
+      allow write: if perm('nlc');
+    }
+
+    match /sales/{id} {
+      allow read: if isUser();
+      allow create: if isUser() && request.resource.data.by == em();
+      allow update: if perm('edit') || (perm('hisab') && changed().hasOnly(['pays']));
+      allow delete: if perm('edit');
+    }
+
+    match /settlements/{id} {
+      allow read: if perm('hisab');
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Brand/model list and finance companies
+    match /settings/{doc} {
+      allow read: if isUser();
+      allow write: if isUser();
+    }
+  }
+}

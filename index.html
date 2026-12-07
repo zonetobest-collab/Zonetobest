@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Best Zone Management</title>
+<style>
+:root{--bg:#f3f5f7;--sf:#fff;--tx:#111827;--mu:#6b7280;--ln:#e5e7eb;--ac:#0f766e;--ac2:#e6f4f2;--b:#1d4ed8;--bb:#dbeafe;--z:#b45309;--zb:#fef3c7;--gn:#047857;--gb:#d1fae5;--rd:#b91c1c;--rb:#fee2e2;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--sf:#161b22;--tx:#e6edf3;--mu:#8b949e;--ln:#30363d;--ac:#2dd4bf;--ac2:#0f2f2b;--b:#93c5fd;--bb:#172554;--z:#fcd34d;--zb:#3b2a06;--gn:#34d399;--gb:#0d3326;--rd:#f87171;--rb:#3b1517;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari",sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.w{max-width:640px;margin:auto;padding:0 12px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 0 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;color:var(--mu);font-size:13px}
+.lang{display:flex;border:1px solid var(--ln);border-radius:20px;overflow:hidden;flex-shrink:0}
+.lang button{font:inherit;font-size:12.5px;border:0;padding:5px 10px;background:var(--sf);color:var(--mu);cursor:pointer}
+.lang button.on{background:var(--ac);color:#fff}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:10px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.kp .card{margin:0}
+.lb{font-size:12px;color:var(--mu)}.nm{font-size:22px;font-weight:700;margin-top:2px}
+.big{font-size:20px;font-weight:700;line-height:1.3}
+.pos{color:var(--gn)}.neg{color:var(--rd)}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 14px;background:var(--ac);color:#fff;cursor:pointer}
+.btn.o{background:var(--sf);color:var(--ac);border:1px solid var(--ln)}.btn.s{padding:6px 10px;font-size:13px}.btn.w2{width:100%}.btn.r{background:var(--rd)}
+.btn:disabled{opacity:.45}
+.in{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--tx);margin:4px 0 8px}
+.fl{display:block;font-size:13px;color:var(--mu);margin-top:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:flex;gap:6px;align-items:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{font:inherit;font-size:13px;padding:7px 12px;border-radius:20px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);cursor:pointer}
+.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}.it:last-child{border-bottom:0}
+.sub{font-size:12.5px;color:var(--mu)}
+.bd{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--ln);color:var(--tx)}
+.bd.B{background:var(--bb);color:var(--b)}.bd.Z{background:var(--zb);color:var(--z)}.bd.g{background:var(--gb);color:var(--gn)}.bd.r{background:var(--rb);color:var(--rd)}
+.gh{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin:14px 2px 6px}
+.mh{font-weight:600;font-size:13px;color:var(--mu);margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 6px;text-align:left;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600}
+.tb{overflow-x:auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--sf);border-top:1px solid var(--ln);z-index:6;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .n{max-width:640px;margin:auto;display:grid}
+nav button{font:inherit;font-size:11px;background:none;border:0;padding:8px 2px 10px;color:var(--mu);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button .e{font-size:19px}nav button.on{color:var(--ac);font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sh{background:var(--sf);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.pl{border:1px solid var(--ln);border-radius:12px;padding:10px;margin:8px 0;background:var(--bg)}
+.pv{background:var(--ac2);border-radius:12px;padding:12px;margin:10px 0}
+#t{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:40;max-width:90%;text-align:center}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--ac2);color:var(--ac);border-radius:8px;padding:4px 8px;margin:3px;font-size:13px;font-family:ui-monospace,monospace}
+.chip b{cursor:pointer;color:var(--rd)}
+.pm{display:flex;gap:8px;align-items:center;font-size:13.5px;padding:4px 0}
+.em{text-align:center;color:var(--mu);padding:30px 10px}
+.mono{font-family:ui-monospace,monospace;font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="w"><header><div><h1 id="h1">Best Zone Management</h1><p id="h2"></p></div><div class="lang" id="lang"></div></header><main id="v"></main></div>
+<nav id="navw" style="display:none"><div class="n" id="nv"></div></nav>
+<div id="m"></div><div id="t"></div>
+
+<script>
+/* =========================================================
+   1) FIREBASE CONFIG — paste your project's config here
+   (Firebase console → Project settings → Your apps → Web app)
+   ========================================================= */
+const FIREBASE_CONFIG = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE.firebasestorage.app",
+  messagingSenderId: "PASTE",
+  appId: "PASTE"
+};
+
+/* =========================================================
+   2) LANGUAGE — English and Hindi (Hinglish)
+   ========================================================= */
+let LANG = "en";
+try { LANG = localStorage.getItem("bzm_lang") || "en"; } catch (e) {}
+const TX = {
+  appName: ["Best Zone Management", "Best Zone Management"],
+  loading: ["Loading…", "लोड हो रहा है…"],
+  email: ["Email", "ईमेल"], password: ["Password", "पासवर्ड"], name: ["Your name", "आपका नाम"],
+  login: ["Log in", "लॉगिन"], signup: ["Create account", "खाता बनाएँ"], forgot: ["Forgot password", "पासवर्ड भूल गए"],
+  toLogin: ["Back to login", "लॉगिन पर जाएँ"], toSignup: ["New account", "नया खाता बनाएँ"],
+  loginNote: ["The very first account becomes Admin. Others create an account, then an Admin adds their email in Team.", "पहला खाता अपने आप Admin बनेगा। बाकी लोग खाता बनाएँ, फिर Admin उनका ईमेल टीम में जोड़ेगा।"],
+  verifyT: ["Verify your email", "ईमेल verify करें"],
+  verifyD: ["We sent a link to {0}. Open it, then press the button below.", "{0} पर एक link भेजा है। उसे खोलें, फिर नीचे का बटन दबाएँ।"],
+  verified: ["I have verified", "मैंने verify कर लिया"], resend: ["Send link again", "link दोबारा भेजें"],
+  waitT: ["Access pending", "एक्सेस बाकी"],
+  waitD: ["Ask an Admin to add {0} in the Team page. Then refresh.", "Admin से कहें कि टीम पेज में {0} जोड़ दें। फिर refresh करें।"],
+  logout: ["Log out", "लॉग आउट"], refresh: ["Refresh", "Refresh करें"],
+  setupT: ["Firebase not connected", "Firebase जुड़ा नहीं है"],
+  setupD: ["Open index.html and paste your Firebase config at the top (see README).", "index.html खोलकर सबसे ऊपर Firebase config डालें (README देखें)।"],
+  // nav
+  tHome: ["Home", "होम"], tStock: ["Stock", "स्टॉक"], tEntry: ["Stock in", "माल आया"], tSale: ["Sale", "सेल"],
+  tHisab: ["Accounts", "हिसाब"], tRep: ["Reports", "रिपोर्ट"], tMe: ["More", "खाता"],
+  sStock: ["Each other's stock", "एक-दूसरे का माल"], sEntry: ["Record stock given by the other shop", "दूसरी दुकान से आया माल दर्ज करें"],
+  sSale: ["Sell the other shop's phone", "दूसरी दुकान का फ़ोन बेचें"], sHisab: ["Best ↔ Zone balance", "Best ↔ Zone लेन-देन"],
+  sRep: ["Brand, model and shop-wise", "ब्रांड, मॉडल और दुकान-वार"], sMe: ["Team, settings, backup", "टीम, सेटिंग, बैकअप"],
+  // roles
+  admin: ["Admin", "Admin"], manager: ["Manager", "Manager"], promoter: ["Promoter", "Promoter"],
+  // home
+  balTitle: ["Balance till today", "आज तक का लेन-देन"],
+  even: ["All settled", "हिसाब बराबर है"],
+  owes: ["{0} has to pay {1}", "{0} को {1} को देने हैं"],
+  todaySales: ["Today's sales", "आज की सेल"], mySales: ["My sales today", "आज मेरी सेल"],
+  inStock: ["Shared stock", "आपस का स्टॉक"],
+  bInZ: ["Best's in Zone", "Best का Zone में"], zInB: ["Zone's in Best", "Zone का Best में"],
+  attention: ["Needs attention", "ध्यान दें"], noNlc: ["Phones without NLC", "NLC बाकी वाले फ़ोन"],
+  old15: ["Unsold for 15+ days", "15+ दिन से बिना बिके"], finPend: ["Finance not received", "फाइनेंस पैसा बाकी"],
+  newSale: ["New sale", "नई सेल"], newEntry: ["Stock in", "माल आया"], recent: ["Recent sales", "हाल की सेल"],
+  // stock
+  search: ["Search IMEI or model", "IMEI या मॉडल खोजें"], all: ["All", "सभी"],
+  listB: ["Best's stock in Zone", "Best का माल Zone में"], listZ: ["Zone's stock in Best", "Zone का माल Best में"],
+  nothing: ["Nothing found", "कुछ नहीं मिला"], days: ["{0} days", "{0} दिन"], nlcPend: ["NLC pending", "NLC बाकी"],
+  ofIn: ["{0}'s · in {1}", "{0} का · {1} में"],
+  history: ["History", "इतिहास"], saveNlc: ["Save NLC", "NLC सेव करें"], nlcRs: ["NLC ₹", "NLC ₹"],
+  giveBack: ["Return unsold to {0}", "बिना बिके {0} को लौटाएँ"], sellThis: ["Sell this", "इसे बेचें"], close: ["Close", "बंद करें"],
+  giveBackQ: ["Return this phone? It leaves the list and creates no balance.", "यह फ़ोन लौटाएँ? लिस्ट से हट जाएगा, कोई हिसाब नहीं बनेगा।"],
+  returned: ["Returned", "लौटाया"], nlcSaved: ["NLC saved", "NLC सेव हुई"], badNlc: ["Enter a valid NLC", "सही NLC भरें"],
+  // entry
+  entryNote: ["Record phones here when one shop gives them to the other. Your own shop's stock does not go here.", "जब एक दुकान दूसरी को फ़ोन दे, तब यहाँ दर्ज करें। अपनी दुकान का माल यहाँ नहीं आता।"],
+  brand: ["Brand", "ब्रांड"], model: ["Model", "मॉडल"], color: ["Colour (optional)", "रंग (वैकल्पिक)"], newX: ["+ New", "+ नया"],
+  direction: ["Who gave to whom", "किसने किसको दिया"], date: ["Date", "तारीख"],
+  nlcEach: ["NLC ₹ (each phone)", "NLC ₹ (हर फ़ोन)"], nlcLater: ["Admin/Manager will add", "Admin/Manager डालेंगे"],
+  imeiHint: ["Scan or type IMEI and press Enter", "IMEI scan करें या लिखकर Enter दबाएँ"],
+  added: ["{0} phones added", "{0} फ़ोन जुड़े"], noneAdded: ["No IMEI added yet", "अभी कोई IMEI नहीं जोड़ा"],
+  saveN: ["Save {0} phones", "{0} फ़ोन सेव करें"], save: ["Save", "सेव करें"], cancel: ["Cancel", "रद्द"],
+  badImei: ["IMEI must be 14–16 digits", "IMEI 14 से 16 अंक का होना चाहिए"], dupImei: ["This IMEI is already in the list", "यह IMEI पहले से लिस्ट में है"],
+  soldImei: ["This IMEI is already sold", "यह IMEI पहले ही बिक चुका है"],
+  needImei: ["Add at least one IMEI", "कम से कम एक IMEI जोड़ें"], needModel: ["Choose a model", "मॉडल चुनें"],
+  saving: ["Saving…", "सेव हो रहा है…"], saved: ["Saved", "सेव हुआ"], failed: ["Could not save. Check internet and try again.", "सेव नहीं हुआ। इंटरनेट जाँचकर दोबारा कोशिश करें।"],
+  newBrandQ: ["New brand name", "नए ब्रांड का नाम"], newModelQ: ["New model name (e.g. Y39 8/128)", "नए मॉडल का नाम (जैसे Y39 8/128)"],
+  scan: ["Scan", "Scan"], noScan: ["Scanning is not available in this browser. Type the IMEI.", "इस browser में scan नहीं है। IMEI लिखें।"],
+  camNo: ["Camera permission denied", "कैमरा की इजाज़त नहीं मिली"], scanHold: ["Hold the IMEI barcode in front of the camera", "IMEI का barcode कैमरा के सामने रखें"],
+  // sale
+  saleNote: ["Only the other shop's stock is sold here. Pick from the list or scan an IMEI.", "यहाँ सिर्फ़ दूसरी दुकान का माल बिकता है। लिस्ट से चुनें या IMEI scan करें।"],
+  find: ["Find", "ढूँढें"], notInList: ["This IMEI is not in the shared stock", "यह IMEI आपस के स्टॉक में नहीं है"],
+  quickNote: ["Quick entry: add it to the list first, then sell", "Quick entry: पहले लिस्ट में जोड़ें, फिर सेल होगी"],
+  whose: ["Whose stock", "किसका माल"], whoseOpt: ["{0}'s, in {1}", "{0} का, {1} में"], cameOn: ["Received on", "कब आया"],
+  addSell: ["Add and sell", "जोड़ें और बेचें"], ofSold: ["{0}'s stock · sold by {1}", "{0} का माल · बेच रहा {1}"],
+  noNlcSale: ["NLC not set yet. The sale will save; the balance appears after NLC is added.", "NLC अभी नहीं डली। सेल हो जाएगी, हिसाब NLC डलने के बाद बनेगा।"],
+  rate: ["Sale rate ₹", "बिक्री रेट ₹"], howPaid: ["How was it paid", "पेमेंट कैसे मिला"],
+  cash: ["Cash", "कैश"], upi: ["UPI", "UPI"], card: ["Card", "कार्ड"], fin: ["Finance", "फाइनेंस"],
+  amount: ["Amount ₹", "रकम ₹"], toCash: ["In whose cash box", "किसके गल्ले में"], toUpi: ["On whose QR", "किसके QR पर"],
+  toCard: ["On whose machine", "किसकी मशीन पर"], toFin: ["In whose name", "किसके नाम पर"],
+  charge: ["Card charge ₹ (seller's cost)", "कार्ड चार्ज ₹ (बेचने वाले का खर्च)"],
+  finCo: ["Finance company", "फाइनेंस कंपनी"], dbd: ["DBD ₹", "DBD ₹"],
+  finNote: ["Amount = loan (disbursement). Only what arrives after DBD is counted.", "रकम = लोन (disbursement)। DBD कटकर जितना आएगा वही गिना जाएगा।"],
+  customer: ["Customer (optional)", "ग्राहक (वैकल्पिक)"], saveSale: ["Save sale", "सेल सेव करें"], saveEdit: ["Save changes", "बदलाव सेव करें"],
+  fillRate: ["Enter the rate and payment", "रेट और पेमेंट भरें"], paidFull: ["✓ Fully paid", "✓ भुगतान पूरा"],
+  diff: ["Difference {0} (payments must add up to the rate)", "अंतर {0} बाकी (पेमेंट का जोड़ रेट के बराबर हो)"],
+  profitOf: ["{0} profit", "{0} का प्रॉफ़िट"], reached: ["Reached {0}", "{0} तक पहुँचा"],
+  noBal: ["No balance from this sale", "इस सेल से कोई लेन-देन नहीं"], balAfterNlc: ["Balance appears after NLC is added.", "लेन-देन NLC डलने के बाद बनेगा।"],
+  needRate: ["Enter the rate", "रेट भरें"], needPay: ["Enter the payment", "पेमेंट भरें"], sumRate: ["Make the payments add up to the rate", "पेमेंट का जोड़ रेट के बराबर करें"],
+  alreadySold: ["This phone was already sold", "यह फ़ोन पहले ही बिक चुका है"], saleSaved: ["Sale saved", "सेल सेव हुई"],
+  // hisab
+  rule: ["Rule: balance = NLC − money that reached the stock owner", "नियम: बाकी = NLC − स्टॉक वाली दुकान तक पहुँचा पैसा"],
+  perSale: ["Sale-wise balance", "सेल-वार हिसाब"], settleBtn: ["Record settlement", "सेटलमेंट दर्ज करें"],
+  settleHist: ["Settlement history", "सेटलमेंट का इतिहास"], noneYet: ["Nothing yet", "अभी कुछ नहीं"],
+  whoPaid: ["Who paid", "किसने दिया"], paidTo: ["{0} paid {1}", "{0} ने {1} को दिया"], mode: ["Mode", "कैसे"], bank: ["Bank", "बैंक"],
+  note: ["Note", "नोट"], delQ: ["Delete this?", "इसे हटाएँ?"], settleSaved: ["Settlement saved", "सेटलमेंट दर्ज हुआ"],
+  soldBy: ["{0}'s, sold by {1}", "{0} का, {1} ने बेचा"], fromAll: ["From all sales and settlements", "सारी सेल और सेटलमेंट जोड़कर"],
+  statement: ["Download statement (CSV)", "स्टेटमेंट डाउनलोड (CSV)"],
+  // reports
+  rBrand: ["Brand / model", "ब्रांड/मॉडल"], rWho: ["Who sold whose", "किसने किसका बेचा"], rAge: ["Ageing stock", "पड़ा स्टॉक"],
+  rClose: ["Daily closing", "दिन का closing"], rPeople: ["By person", "सेल किसने की"], rFin: ["Finance pending", "फाइनेंस बाकी"],
+  month: ["Month", "महीना"], stockB: ["Best's (in Zone)", "Best का (Zone में)"], stockZ: ["Zone's (in Best)", "Zone का (Best में)"],
+  soldN: ["Sold", "बिके"], avgRate: ["Avg rate", "औसत रेट"], profit: ["Profit", "प्रॉफ़िट"], total: ["Total", "कुल"],
+  sold: ["Sold", "बिका"], view: ["View", "देखें"], received: ["Mark received", "पैसा मिला"], receivedOk: ["Received", "मिल गया"],
+  red15: ["Red = 15+ days", "लाल = 15+ दिन"], salesN: ["Sales", "सेल"], value: ["Value", "बिक्री"],
+  // more
+  profile: ["Logged in as", "लॉगिन खाता"], team: ["Team", "टीम"],
+  teamNote: ["The person first creates an account on the login screen, then add their email here.", "वह व्यक्ति पहले लॉगिन स्क्रीन से खाता बनाए, फिर उसका ईमेल यहाँ जोड़ें।"],
+  role: ["Role", "भूमिका"], shop: ["Shop", "दुकान"], add: ["Add", "जोड़ें"], remove: ["Remove", "हटाएँ"],
+  badEmail: ["Enter a valid email", "सही ईमेल भरें"], promoNote: ["Can sell, do quick entry and see all shared stock. Cannot see NLC or profit.", "सेल, Quick entry और सारा आपस का स्टॉक देख सकता है। NLC/प्रॉफ़िट नहीं।"],
+  adminNote: ["Admins have every right.", "Admin के पास सारे rights हैं।"],
+  pEntry: ["Record stock in", "माल आया दर्ज करना"], pNlc: ["Add and see NLC", "NLC डालना और देखना"], pProfit: ["See profit", "प्रॉफ़िट देखना"],
+  pRet: ["Return unsold phones", "बिना बिका फ़ोन लौटाना"], pEdit: ["Edit / cancel sales", "सेल सुधारना / रद्द करना"],
+  pHisab: ["See accounts", "हिसाब देखना"], pRep: ["See reports", "रिपोर्ट देखना"],
+  catalog: ["Brands and models", "ब्रांड और मॉडल"], finList: ["Finance companies", "फाइनेंस कंपनियाँ"],
+  backup: ["Backup", "बैकअप"], bkSales: ["All sales CSV", "सारी सेल CSV"], bkStock: ["Stock CSV", "स्टॉक CSV"],
+  install: ["Install app on phone", "फ़ोन में ऐप इंस्टॉल करें"], language: ["Language", "भाषा"],
+  editSale: ["Edit", "सुधारें"], cancelSale: ["Cancel sale", "सेल रद्द करें"],
+  cancelQ: ["Cancel this sale and put the phone back in the list?", "सेल रद्द करके फ़ोन वापस लिस्ट में डालें?"],
+  cancelled: ["Sale cancelled", "सेल रद्द हुई"], noAccess: ["You don't have this permission", "आपके पास यह right नहीं है"],
+  errLoad: ["Could not load data. Check internet.", "डेटा लोड नहीं हुआ। इंटरनेट जाँचें।"],
+  authErr: ["Something went wrong. Try again.", "कुछ गड़बड़ हुई, दोबारा कोशिश करें।"],
+  badCred: ["Wrong email or password", "ईमेल या पासवर्ड ग़लत है"], weakPw: ["Password must be at least 6 characters", "पासवर्ड कम से कम 6 अक्षर का रखें"],
+  emailUsed: ["This email already has an account. Log in.", "यह ईमेल पहले से है, लॉगिन करें।"], resetSent: ["Reset link sent to your email", "रीसेट link ईमेल पर भेजा"],
+  fillEmail: ["Enter your email first", "पहले ईमेल भरें"], linkSent: ["Link sent", "link भेजा"], notVerified: ["Not verified yet", "अभी verify नहीं हुआ"]
+};
+const t = (k, ...a) => { const r = TX[k]; let s = r ? (LANG === "hi" ? r[1] : r[0]) : k; a.forEach((v, i) => s = s.replace("{" + i + "}", v)); return s; };
+function setLang(l) { LANG = l; try { localStorage.setItem("bzm_lang", l); } catch (e) {} document.documentElement.lang = l; draw(); }
+
+/* =========================================================
+   3) HELPERS
+   ========================================================= */
+const SH = ["Best", "Zone"];
+const SHN = { Best: "Best Mobile", Zone: "Mobile Zone" };
+const other = s => s === "Best" ? "Zone" : "Best";
+const $ = s => document.querySelector(s);
+const inr = n => (n < 0 ? "-" : "") + "₹" + Math.abs(Math.round(n)).toLocaleString("en-IN");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const today = () => ymd(new Date());
+const daysAgo = n => ymd(new Date(Date.now() - n * 864e5));
+const age = d => Math.max(0, Math.floor((Date.parse(today()) - Date.parse(d || today())) / 864e5));
+const sb = s => `<span class="bd ${s[0]}">${s}</span>`;
+const PMK = ["cash", "upi", "card", "fin"];
+function toast(x, ms = 3200) { const e = $("#t"); e.textContent = x; e.style.display = "block"; clearTimeout(toast.i); toast.i = setTimeout(() => e.style.display = "none", ms); }
+function sheet(h) { $("#m").innerHTML = `<div class="ov" onclick="if(event.target===this)closeS()"><div class="sh">${h}</div></div>`; }
+function closeS() { $("#m").innerHTML = ""; if (scanStream) stopScan(); }
+function dl(name, rows) {
+  const csv = "﻿" + rows.map(r => r.map(c => { c = String(c ?? ""); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = name; a.click();
+}
+
+/* =========================================================
+   4) STATE
+   ========================================================= */
+let FB = null, db = null, auth = null;
+let USER = null;        // firebase auth user
+let ME = null;          // users/{email} doc
+let READY = false, NOACCESS = false, unsubs = [];
+let P = [];             // phones with st == "in"
+let S = [];             // all sales
+let C = {};             // costs: imei -> {nlc, hist}
+let X = [];             // settlements
+let TEAM = [];          // users (admin)
+let CAT = {};           // brand -> [models]
+let FIN = ["Bajaj Finserv", "HDB Finance", "Home Credit", "TVS Credit", "Samsung Finance+", "IDFC First"];
+let tab = "home", authMode = "in", aerr = "", lastEm = "", deferredInstall = null;
+
+const role = () => ME ? ME.role : "";
+const isAdmin = () => role() === "admin";
+function can(k) {
+  if (!ME) return false;
+  if (ME.role === "admin") return true;
+  if (ME.role === "promoter") return false;
+  return !!(ME.perms && ME.perms[k]);
+}
+const nlcOf = imei => C[imei] ? C[imei].nlc : null;
+const canSeeNlc = () => can("nlc") || can("profit") || can("hisab");
+
+/* =========================================================
+   5) MONEY RULES
+   ========================================================= */
+// money that actually reached the stock-owner shop
+function reached(s) {
+  return (s.pays || []).filter(p => p.to === s.owner).reduce((a, p) =>
+    a + (+p.a || 0) - (p.m === "fin" ? (+p.dbd || 0) : 0) - (p.m === "card" ? (+p.charge || 0) : 0), 0);
+}
+// >0: seller owes owner, <0: owner owes seller, null: NLC pending
+function balOf(s, nlc) { nlc = nlc ?? nlcOf(s.imei); if (nlc == null) return null; return nlc - reached(s); }
+function profitOf(s, nlc) {
+  nlc = nlc ?? nlcOf(s.imei); if (nlc == null) return null;
+  const ch = (s.pays || []).reduce((a, p) => a + (p.m === "card" ? (+p.charge || 0) : 0) + (p.m === "fin" ? (+p.dbd || 0) : 0), 0);
+  return s.rate - nlc - ch;
+}
+// how much Zone owes Best (negative => Best owes Zone)
+function net() {
+  let z = 0;
+  S.forEach(s => { const b = balOf(s); if (!b) return; if (s.seller === "Zone") z += b; else z -= b; });
+  X.forEach(x => { if (x.from === "Zone") z -= x.amt; else z += x.amt; });
+  return z;
+}
+function netLine() {
+  const n = net();
+  if (Math.abs(n) < 1) return `<div class="big pos">${t("even")}</div>`;
+  const [a, b] = n > 0 ? ["Zone", "Best"] : ["Best", "Zone"];
+  return `<div class="big">${t("owes", SHN[a], SHN[b])}<br><span class="neg">${inr(Math.abs(n))}</span></div>`;
+}
+
+/* =========================================================
+   6) FIREBASE START
+   ========================================================= */
+window.addEventListener("fb-ready", start);
+function start() {
+  FB = window.FB;
+  if (String(FIREBASE_CONFIG.apiKey).startsWith("PASTE")) { READY = true; draw(); return; }
+  const app = FB.initializeApp(FIREBASE_CONFIG);
+  auth = FB.getAuth(app);
+  try { db = FB.initializeFirestore(app, { localCache: FB.persistentLocalCache({ tabManager: FB.persistentMultipleTabManager() }) }); }
+  catch (e) { db = FB.getFirestore(app); }
+  FB.onAuthStateChanged(auth, onAuth);
+}
+const D = (...p) => FB.doc(db, ...p);
+const COL = (...p) => FB.collection(db, ...p);
+const emailKey = () => (USER.email || "").toLowerCase();
+
+async function onAuth(u) {
+  unsubs.forEach(f => f()); unsubs = [];
+  USER = u; ME = null; NOACCESS = false; P = []; S = []; C = {}; X = []; TEAM = [];
+  if (u && u.emailVerified) {
+    try {
+      const mine = await FB.getDoc(D("users", emailKey()));
+      if (mine.exists()) ME = mine.data();
+      else {
+        const setup = await FB.getDoc(D("meta", "setup"));
+        if (!setup.exists()) {
+          // very first verified login becomes Admin
+          const b = FB.writeBatch(db);
+          const me = { role: "admin", shop: "Best", name: u.displayName || u.email.split("@")[0], perms: {}, at: Date.now() };
+          b.set(D("users", emailKey()), me);
+          b.set(D("meta", "setup"), { by: emailKey(), at: Date.now() });
+          await b.commit(); ME = me;
+        } else NOACCESS = true;
+      }
+    } catch (e) { NOACCESS = true; toast(t("errLoad")); }
+    if (ME) listen();
+  }
+  READY = true; tab = "home"; draw();
+}
+
+function listen() {
+  const er = () => toast(t("errLoad"));
+  unsubs.push(FB.onSnapshot(D("users", emailKey()), d => { if (d.exists()) { ME = d.data(); draw(); } else { ME = null; NOACCESS = true; draw(); } }, er));
+  unsubs.push(FB.onSnapshot(FB.query(COL("phones"), FB.where("st", "==", "in")), s => { P = s.docs.map(d => ({ id: d.id, ...d.data() })); refresh(); }, er));
+  unsubs.push(FB.onSnapshot(COL("sales"), s => { S = s.docs.map(d => ({ id: d.id, ...d.data() })); refresh(); }, er));
+  unsubs.push(FB.onSnapshot(D("settings", "catalog"), d => { CAT = (d.exists() && d.data().brands) || {}; refresh(); }));
+  unsubs.push(FB.onSnapshot(D("settings", "fin"), d => { const l = d.exists() && d.data().list; if (l && l.length) FIN = l; }));
+  if (canSeeNlc()) unsubs.push(FB.onSnapshot(COL("costs"), s => { C = {}; s.docs.forEach(d => C[d.id] = d.data()); refresh(); }, er));
+  if (can("hisab")) unsubs.push(FB.onSnapshot(FB.query(COL("settlements"), FB.orderBy("at", "desc")), s => { X = s.docs.map(d => ({ id: d.id, ...d.data() })); refresh(); }, er));
+  if (isAdmin()) unsubs.push(FB.onSnapshot(COL("users"), s => { TEAM = s.docs.map(d => ({ e: d.id, ...d.data() })).sort((a, b) => a.e < b.e ? -1 : 1); refresh(); }, er));
+}
+// redraw unless the user is typing in a form
+function refresh() { if (["entry", "sale"].includes(tab) && $("#keep")) return; draw(); }
+
+/* =========================================================
+   7) AUTH SCREENS
+   ========================================================= */
+const AE = { "auth/invalid-credential": "badCred", "auth/wrong-password": "badCred", "auth/user-not-found": "badCred", "auth/invalid-email": "badEmail", "auth/email-already-in-use": "emailUsed", "auth/weak-password": "weakPw" };
+const aMsg = e => t(AE[e && e.code] || "authErr");
+function vLogin() {
+  const n = authMode === "up";
+  return `<div class="card">
+  ${n ? `<label class="fl" style="margin-top:0">${t("name")}</label><input class="in" id="nm">` : ""}
+  <label class="fl" ${n ? "" : 'style="margin-top:0"'}>${t("email")}</label><input class="in" id="em" type="email" autocomplete="username" value="${esc(lastEm)}">
+  <label class="fl">${t("password")}</label><input class="in" id="pw" type="password" autocomplete="${n ? "new-password" : "current-password"}" onkeydown="if(event.key==='Enter')doAuth()">
+  ${aerr ? `<p class="neg" style="margin:6px 0 0;font-size:13px">${aerr}</p>` : ""}
+  <button class="btn w2" style="margin-top:12px" onclick="doAuth()">${n ? t("signup") : t("login")}</button>
+  <div class="g2" style="margin-top:8px"><button class="btn o s" onclick="authMode='${n ? "in" : "up"}';aerr='';draw()">${n ? t("toLogin") : t("toSignup")}</button><button class="btn o s" onclick="resetPw()">${t("forgot")}</button></div></div>
+  <p class="sub">${t("loginNote")}</p>`;
+}
+async function doAuth() {
+  const e = $("#em").value.trim(), p = $("#pw").value; lastEm = e; aerr = "";
+  try {
+    if (authMode === "in") await FB.signInWithEmailAndPassword(auth, e, p);
+    else {
+      const c = await FB.createUserWithEmailAndPassword(auth, e, p);
+      const nm = ($("#nm") && $("#nm").value.trim()) || "";
+      if (nm) await FB.updateProfile(c.user, { displayName: nm });
+      await FB.sendEmailVerification(c.user);
+    }
+  } catch (x) { aerr = aMsg(x); draw(); }
+}
+async function resetPw() { const e = $("#em").value.trim(); if (!e) return toast(t("fillEmail")); try { await FB.sendPasswordResetEmail(auth, e); toast(t("resetSent")); } catch (x) { toast(aMsg(x)); } }
+async function resendV() { try { await FB.sendEmailVerification(USER); toast(t("linkSent")); } catch (x) { toast(aMsg(x)); } }
+async function checkV() { await USER.reload(); if (USER.emailVerified) { await USER.getIdToken(true); onAuth(auth.currentUser); } else toast(t("notVerified")); }
+async function logout() { unsubs.forEach(f => f()); unsubs = []; await FB.signOut(auth); }
+
+/* =========================================================
+   8) LAYOUT
+   ========================================================= */
+function tabs() {
+  const r = role(), L = [["home", "🏠", "tHome"], ["stock", "📦", "tStock"]];
+  if (r !== "promoter" && can("entry")) L.push(["entry", "➕", "tEntry"]);
+  L.push(["sale", "🛒", "tSale"]);
+  if (can("hisab")) L.push(["hisab", "⚖️", "tHisab"]);
+  if (can("reports")) L.push(["rep", "📊", "tRep"]);
+  L.push(["me", "⚙️", "tMe"]);
+  return L;
+}
+function go(k) { tab = k; draw(); scrollTo(0, 0); }
+function draw() {
+  $("#lang").innerHTML = `<button class="${LANG === "en" ? "on" : ""}" onclick="setLang('en')">EN</button><button class="${LANG === "hi" ? "on" : ""}" onclick="setLang('hi')">हिंदी</button>`;
+  const nv = $("#navw"), v = $("#v");
+  const hdr = (a, b) => { $("#h1").textContent = a; $("#h2").textContent = b || ""; };
+  if (!READY) { nv.style.display = "none"; hdr(t("appName")); v.innerHTML = `<div class="em">${t("loading")}</div>`; return; }
+  if (!db) { nv.style.display = "none"; hdr(t("appName")); v.innerHTML = `<div class="card"><b>${t("setupT")}</b><p class="sub">${t("setupD")}</p></div>`; return; }
+  if (!USER) { nv.style.display = "none"; hdr(t("appName"), "Best Mobile · Mobile Zone"); v.innerHTML = vLogin(); return; }
+  if (!USER.emailVerified) { nv.style.display = "none"; hdr(t("verifyT"), USER.email); v.innerHTML = `<div class="card"><p>${t("verifyD", esc(USER.email))}</p><button class="btn w2" onclick="checkV()">${t("verified")}</button><div class="g2" style="margin-top:8px"><button class="btn o s" onclick="resendV()">${t("resend")}</button><button class="btn o s" onclick="logout()">${t("logout")}</button></div></div>`; return; }
+  if (!ME) { nv.style.display = "none"; hdr(t("waitT"), USER.email); v.innerHTML = `<div class="card"><p>${t("waitD", esc(USER.email))}</p><div class="g2"><button class="btn" onclick="location.reload()">${t("refresh")}</button><button class="btn o" onclick="logout()">${t("logout")}</button></div></div>`; return; }
+  const L = tabs(); if (!L.some(x => x[0] === tab)) tab = "home";
+  const sub = { home: `${esc(ME.name || USER.email)} · ${t(ME.role)}${ME.role !== "admin" ? " · " + SHN[ME.shop] : ""}`, stock: t("sStock"), entry: t("sEntry"), sale: t("sSale"), hisab: t("sHisab"), rep: t("sRep"), me: t("sMe") };
+  hdr(tab === "home" ? t("appName") : t(L.find(x => x[0] === tab)[2]), sub[tab]);
+  nv.style.display = "block"; $("#nv").style.gridTemplateColumns = `repeat(${L.length},1fr)`;
+  $("#nv").innerHTML = L.map(([k, e, l]) => `<button class="${tab === k ? "on" : ""}" onclick="go('${k}')"><span class="e">${e}</span>${t(l)}</button>`).join("");
+  v.innerHTML = ({ home: vHome, stock: vStock, entry: vEntry, sale: vSale, hisab: vHisab, rep: vRep, me: vMe })[tab]();
+  if (tab === "stock") lst();
+  if (tab === "entry") entryList();
+  if (tab === "sale" && saleCtx) saleForm();
+}
+
+/* =========================================================
+   9) HOME
+   ========================================================= */
+function vHome() {
+  const td = S.filter(s => s.date === today()), mine = role() === "promoter" ? td.filter(s => s.by === emailKey()) : td;
+  const noN = canSeeNlc() ? P.filter(p => nlcOf(p.id) == null).length : null, old = P.filter(p => age(p.date) >= 15).length;
+  const finP = S.filter(s => (s.pays || []).some(p => p.m === "fin" && !p.got)).length;
+  let h = "";
+  if (can("hisab")) h += `<div class="card" onclick="go('hisab')" style="cursor:pointer"><div class="lb">${t("balTitle")}</div>${netLine()}</div>`;
+  h += `<div class="kp"><div class="card"><div class="lb">${role() === "promoter" ? t("mySales") : t("todaySales")}</div><div class="nm">${mine.length}</div></div>
+  <div class="card" onclick="go('stock')" style="cursor:pointer"><div class="lb">${t("inStock")}</div><div class="nm">${P.length}</div><div class="sub">${t("bInZ")} ${P.filter(p => p.owner === "Best").length} · ${t("zInB")} ${P.filter(p => p.owner === "Zone").length}</div></div></div>`;
+  if (role() !== "promoter") h += `<div class="card"><b>${t("attention")}</b>
+    ${noN != null ? `<div class="it"><span>${t("noNlc")}</span><span class="bd ${noN ? "r" : "g"}">${noN}</span></div>` : ""}
+    <div class="it"><span>${t("old15")}</span><span class="bd ${old ? "r" : "g"}">${old}</span></div>
+    <div class="it"><span>${t("finPend")}</span><span class="bd">${finP}</span></div></div>`;
+  h += `<div class="g2"><button class="btn w2" onclick="go('sale')">🛒 ${t("newSale")}</button>${can("entry") ? `<button class="btn o w2" onclick="go('entry')">➕ ${t("newEntry")}</button>` : ""}</div>`;
+  const rec = [...S].sort((a, b) => (b.at || 0) - (a.at || 0)).filter(s => role() !== "promoter" || s.by === emailKey()).slice(0, 8);
+  h += `<div class="card" style="margin-top:10px"><b>${t("recent")}</b>${rec.map(saleRow).join("") || `<div class="sub">${t("noneYet")}</div>`}</div>`;
+  return h;
+}
+function balTag(s) {
+  const b = balOf(s);
+  if (b == null) return `<span class="bd r">${t("nlcPend")}</span>`;
+  if (Math.abs(b) < 1) return `<span class="bd g">✓</span>`;
+  return b > 0 ? `<span class="sub">${s.seller}→${s.owner}</span><div><b>${inr(b)}</b></div>` : `<span class="sub">${s.owner}→${s.seller}</span><div><b>${inr(-b)}</b></div>`;
+}
+function saleRow(s) {
+  const p = can("profit") ? profitOf(s) : null;
+  const acts = can("edit") ? `<div style="margin-top:4px"><button class="btn o s" onclick="editSale('${s.id}')">${t("editSale")}</button> <button class="btn o s" onclick="cancelSale('${s.id}')">${t("cancelSale")}</button></div>` : "";
+  return `<div class="it"><div style="min-width:0"><b>${esc(s.brand)} ${esc(s.model)}</b><div class="sub">${s.date} · ${t("soldBy", sb(s.owner), sb(s.seller))} · ${esc(s.byName || s.by)}</div>
+  <div class="sub">${inr(s.rate)} · ${(s.pays || []).map(x => t(x.m) + " " + inr(x.a) + " (" + x.to + ")").join(" + ")}</div>${acts}</div>
+  <div style="text-align:right;white-space:nowrap">${p != null ? `<div class="${p >= 0 ? "pos" : "neg"}" style="font-weight:700">${inr(p)}</div>` : ""}${can("hisab") ? balTag(s) : ""}</div></div>`;
+}
+
+/* =========================================================
+   10) STOCK
+   ========================================================= */
+let fDir = "all", q = "";
+function vStock() {
+  return `<div class="row"><input class="in" placeholder="🔍 ${t("search")}" value="${esc(q)}" oninput="q=this.value;lst()"><button class="btn o s" style="margin:4px 0 8px" onclick="scan(v=>{q=v;draw()})">📷</button></div>
+  <div class="seg" style="margin:2px 0 10px">${[["all", t("all")], ["Best", t("listB")], ["Zone", t("listZ")]].map(([k, l]) => `<button class="${fDir === k ? "on" : ""}" onclick="fDir='${k}';draw()">${l} (${P.filter(p => k === "all" || p.owner === k).length})</button>`).join("")}</div>
+  <div id="ls"></div>`;
+}
+function lst() {
+  const L = P.filter(p => (fDir === "all" || p.owner === fDir) && (p.id + " " + p.brand + " " + p.model).toLowerCase().includes(q.toLowerCase()));
+  if (!L.length) { $("#ls").innerHTML = `<div class="em">${t("nothing")}</div>`; return; }
+  const g = {}; L.forEach(p => ((g[p.brand] = g[p.brand] || {})[p.model] = (g[p.brand][p.model] || [])).push(p));
+  $("#ls").innerHTML = Object.keys(g).sort().map(b => {
+    const cnt = Object.values(g[b]).flat().length;
+    return `<div class="gh"><span>${esc(b)}</span><span class="bd">${cnt}</span></div><div class="card" style="padding:4px 14px">` +
+      Object.keys(g[b]).sort().map(m => `<div class="mh">${esc(m)} · ${g[b][m].length}</div>` + g[b][m].map(p => {
+        const n = nlcOf(p.id), a = age(p.date);
+        return `<div class="it" onclick="phone('${p.id}')" style="cursor:pointer"><div><div class="mono">${p.id}</div><div class="sub">${esc(p.color || "")}${p.color ? " · " : ""}<span class="${a >= 15 ? "neg" : ""}">${t("days", a)}</span></div></div>
+        <div style="text-align:right">${t("ofIn", sb(p.owner), sb(p.loc))}${canSeeNlc() ? (n == null ? `<div><span class="bd r">${t("nlcPend")}</span></div>` : `<div class="sub">NLC ${inr(n)}</div>`) : ""}</div></div>`;
+      }).join("")).join("") + `</div>`;
+  }).join("");
+}
+function phone(id) {
+  const p = P.find(x => x.id === id); if (!p) return;
+  const hist = [...(p.hist || []).map(s => { const a = String(s).split(" | "); return [a[0], a.slice(1).join(" · ")]; }), ...((C[id] && C[id].hist) || []).map(h => [h.at, "NLC " + inr(h.v) + " · " + h.by])].sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  sheet(`<div style="font-weight:700;font-size:17px">${esc(p.brand)} ${esc(p.model)}</div><div class="sub mono">IMEI ${p.id}${p.color ? " · " + esc(p.color) : ""}</div>
+  <div style="margin:8px 0">${t("ofIn", sb(p.owner), sb(p.loc))}</div>
+  <div class="card" style="background:var(--bg)"><b>${t("history")}</b>${hist.map(h => `<div class="it"><span class="sub">${esc(h[0])}</span><span style="font-size:13px;text-align:right">${esc(h[1])}</span></div>`).join("")}</div>
+  ${can("nlc") ? `<label class="fl">${t("nlcRs")}</label><input class="in" id="pn" type="number" inputmode="numeric" value="${nlcOf(id) ?? ""}"><button class="btn w2" onclick="setNlc('${id}')">${t("saveNlc")}</button>` : ""}
+  <button class="btn o w2" style="margin-top:8px" onclick="closeS();sellImei('${id}')">${t("sellThis")}</button>
+  ${can("ret") ? `<button class="btn o w2" style="margin-top:8px" onclick="giveBack('${id}')">${t("giveBack", SHN[p.owner])}</button>` : ""}
+  <button class="btn o w2" style="margin-top:8px" onclick="closeS()">${t("close")}</button>`);
+}
+async function setNlc(id) {
+  const v = +$("#pn").value; if (!(v > 0)) return toast(t("badNlc"));
+  try { await FB.setDoc(D("costs", id), { nlc: v, at: Date.now(), by: emailKey(), hist: FB.arrayUnion({ v, at: today(), by: emailKey() }) }, { merge: true }); closeS(); toast(t("nlcSaved")); }
+  catch (e) { toast(t("failed")); }
+}
+async function giveBack(id) {
+  if (!confirm(t("giveBackQ"))) return; const p = P.find(x => x.id === id);
+  try { await FB.updateDoc(D("phones", id), { st: "ret", hist: FB.arrayUnion([today(), "Returned to " + p.owner + " · " + emailKey()].join(" | ")) }); closeS(); toast(t("returned")); }
+  catch (e) { toast(t("failed")); }
+}
+
+/* =========================================================
+   11) STOCK IN (entry)
+   ========================================================= */
+let eB = "", eM = "", eO = null, eList = [];
+function brands() { return Object.keys(CAT).sort(); }
+function vEntry() {
+  if (!can("entry")) return `<div class="em">${t("noAccess")}</div>`;
+  if (!eO) eO = other(ME.shop || "Best");
+  const B = brands(); if (!B.includes(eB)) eB = B[0] || "";
+  const M = (CAT[eB] || []).slice().sort(); if (!M.includes(eM)) eM = M[0] || "";
+  return `<div class="card" id="keep"><div class="sub" style="margin-bottom:6px">${t("entryNote")}</div>
+  <div class="mh" style="margin-top:0">1. ${t("brand")}</div><div class="seg" style="margin:6px 0">${B.map(b => `<button class="${b === eB ? "on" : ""}" onclick="eB='${esc(b)}';eM='';draw()">${esc(b)}</button>`).join("")}<button onclick="newBrand()">${t("newX")}</button></div>
+  <div class="mh">2. ${t("model")}</div><div class="row"><select class="in" onchange="eM=this.value">${M.map(m => `<option ${m === eM ? "selected" : ""}>${esc(m)}</option>`).join("")}</select><button class="btn o s" style="margin:4px 0 8px" onclick="newModel()">${t("newX")}</button></div>
+  <div class="mh">3. ${t("direction")}</div><div class="seg" style="margin:6px 0">${SH.map(s => `<button class="${s === eO ? "on" : ""}" onclick="eO='${s}';draw()">${s} → ${other(s)}</button>`).join("")}</div>
+  <div class="g2"><div><label class="fl">${t("date")}</label><input class="in" id="ed" type="date" value="${today()}"></div>
+  <div><label class="fl">${t("nlcEach")}</label><input class="in" id="en" type="number" inputmode="numeric" ${can("nlc") ? "" : `disabled placeholder="${t("nlcLater")}"`}></div></div>
+  <label class="fl">${t("color")}</label><input class="in" id="ec">
+  <div class="mh">4. ${t("imeiHint")}</div>
+  <div class="row"><input class="in" id="ei" inputmode="numeric" placeholder="IMEI" onkeydown="if(event.key==='Enter')addImei()"><button class="btn o s" style="margin:4px 0 8px" onclick="scan(addImei,true)">📷</button></div>
+  <div id="el"></div>
+  <button class="btn w2" style="margin-top:10px" id="es" onclick="saveEntry()">${t("save")}</button></div>`;
+}
+function entryList() { const e = $("#el"); if (!e) return; e.innerHTML = eList.length ? `<div class="sub">${t("added", eList.length)}</div>` + eList.map((x, i) => `<span class="chip">${x}<b onclick="eList.splice(${i},1);entryList()">✕</b></span>`).join("") : `<div class="sub">${t("noneAdded")}</div>`; $("#es").textContent = eList.length ? t("saveN", eList.length) : t("save"); }
+function cleanImei(v) { v = String(v || "").replace(/\D/g, ""); return v.length >= 14 && v.length <= 16 ? v : null; }
+function addImei(v) {
+  const e = $("#ei"); v = cleanImei(v || (e && e.value)); if (!v) return toast(t("badImei"));
+  if (eList.includes(v) || P.some(p => p.id === v)) return toast(t("dupImei"));
+  eList.push(v); if (e) { e.value = ""; e.focus(); } entryList();
+}
+async function newBrand() { const n = (prompt(t("newBrandQ")) || "").trim(); if (!n) return; if (!CAT[n]) await FB.setDoc(D("settings", "catalog"), { brands: { [n]: [] } }, { merge: true }); eB = n; eM = ""; newModel(); }
+async function newModel(b) {
+  b = b || eB; if (!b) return newBrand(); const n = (prompt(t("newModelQ")) || "").trim(); if (!n) return;
+  await FB.setDoc(D("settings", "catalog"), { brands: { [b]: FB.arrayUnion(n) } }, { merge: true }); eM = n; draw();
+}
+async function saveEntry() {
+  if (!eList.length) return toast(t("needImei")); if (!eM) return toast(t("needModel"));
+  const nl = can("nlc") ? (+$("#en").value || null) : null, d = $("#ed").value || today(), col = $("#ec").value.trim();
+  const btn = $("#es"); btn.disabled = true; toast(t("saving"), 20000);
+  try {
+    const ex = await Promise.all(eList.map(i => FB.getDoc(D("phones", i))));
+    const bad = ex.filter(x => x.exists() && x.data().st !== "ret").map(x => x.id);
+    if (bad.length) { toast(t("dupImei") + ": " + bad.join(", "), 7000); btn.disabled = false; return; }
+    for (let i = 0; i < eList.length; i += 200) {
+      const b = FB.writeBatch(db);
+      eList.slice(i, i + 200).forEach(id => {
+        b.set(D("phones", id), { brand: eB, model: eM, color: col, owner: eO, loc: other(eO), date: d, st: "in", by: emailKey(), at: Date.now(), hist: [[d, "In · " + eO + " → " + other(eO) + " · " + emailKey()].join(" | ")] });
+        if (nl) b.set(D("costs", id), { nlc: nl, at: Date.now(), by: emailKey(), hist: [{ v: nl, at: d, by: emailKey() }] });
+      });
+      await b.commit();
+    }
+    toast(t("added", eList.length)); eList = []; draw();
+  } catch (e) { toast(t("failed"), 6000); btn.disabled = false; }
+}
+
+/* =========================================================
+   12) SALE
+   ========================================================= */
+let saleCtx = null; // {p, pays, edit}
+function vSale() {
+  const mine = P.filter(p => isAdmin() || p.loc === ME.shop).slice(0, 12);
+  return `<div class="card"><div class="sub">${t("saleNote")}</div>
+  <div class="row" style="margin-top:6px"><input class="in" id="si" inputmode="numeric" placeholder="IMEI" onkeydown="if(event.key==='Enter')sellImei(this.value)"><button class="btn s" style="margin:4px 0 8px" onclick="sellImei($('#si').value)">${t("find")}</button><button class="btn o s" style="margin:4px 0 8px" onclick="scan(sellImei)">📷</button></div>
+  <div>${mine.map(p => `<span class="chip" style="cursor:pointer" onclick="sellImei('${p.id}')">${esc(p.model)} · ${p.owner}</span>`).join("")}</div></div><div id="sf"></div>`;
+}
+async function sellImei(v) {
+  v = cleanImei(v); if (!v) return toast(t("badImei"));
+  if (tab !== "sale") { tab = "sale"; draw(); }
+  let p = P.find(x => x.id === v);
+  if (!p) {
+    try { const d = await FB.getDoc(D("phones", v)); if (d.exists() && d.data().st === "sold") return toast(t("alreadySold")); } catch (e) {}
+    return quickEntry(v);
+  }
+  saleCtx = { p, pays: [{ m: "cash", a: "", to: p.loc }], edit: null }; saleForm();
+}
+function quickEntry(v) {
+  const B = brands(), b0 = B[0] || "";
+  sheet(`<div style="font-weight:700;font-size:17px">${t("notInList")}</div><div class="sub">${t("quickNote")}</div>
+  <label class="fl">IMEI</label><input class="in mono" value="${v}" disabled>
+  <div class="g2"><div><label class="fl">${t("brand")}</label><select class="in" id="qb" onchange="qModels()">${B.map(b => `<option>${esc(b)}</option>`).join("")}</select></div>
+  <div><label class="fl">${t("model")}</label><div class="row"><select class="in" id="qm">${(CAT[b0] || []).slice().sort().map(m => `<option>${esc(m)}</option>`).join("")}</select><button class="btn o s" onclick="qNewModel()">+</button></div></div></div>
+  <div class="g2"><div><label class="fl">${t("whose")}</label><select class="in" id="qo">${SH.map(s => `<option value="${s}" ${s === other(ME.shop || "Best") ? "selected" : ""}>${t("whoseOpt", s, other(s))}</option>`).join("")}</select></div>
+  <div><label class="fl">${t("cameOn")}</label><input class="in" id="qd" type="date" value="${today()}"></div></div>
+  <div class="g2"><button class="btn o w2" onclick="closeS()">${t("cancel")}</button><button class="btn w2" onclick="quickDo('${v}')">${t("addSell")}</button></div>`);
+}
+function qModels() { const b = $("#qb").value; $("#qm").innerHTML = (CAT[b] || []).slice().sort().map(m => `<option>${esc(m)}</option>`).join(""); }
+async function qNewModel() { const b = $("#qb").value; const n = (prompt(t("newModelQ")) || "").trim(); if (!b || !n) return; await FB.setDoc(D("settings", "catalog"), { brands: { [b]: FB.arrayUnion(n) } }, { merge: true }); setTimeout(() => { qModels(); $("#qm").value = n; }, 300); }
+async function quickDo(v) {
+  const o = $("#qo").value, d = $("#qd").value || today(), b = $("#qb").value, m = $("#qm").value;
+  if (!b || !m) return toast(t("needModel"));
+  const p = { brand: b, model: m, color: "", owner: o, loc: other(o), date: d, st: "in", by: emailKey(), at: Date.now(), hist: [[d, "Quick in · " + o + " → " + other(o) + " · " + emailKey()].join(" | ")] };
+  try { const ex = await FB.getDoc(D("phones", v)); if (ex.exists() && ex.data().st !== "ret") return toast(t("dupImei")); await FB.setDoc(D("phones", v), p); }
+  catch (e) { return toast(t("failed")); }
+  closeS(); saleCtx = { p: { id: v, ...p }, pays: [{ m: "cash", a: "", to: p.loc }], edit: null }; saleForm();
+}
+function saleForm() {
+  const c = saleCtx, p = c.p, n = nlcOf(p.id), e = c.edit, box = $("#sf"); if (!box) return;
+  box.innerHTML = `<div class="card" id="keep"><div style="font-weight:700;font-size:16px">${esc(p.brand)} ${esc(p.model)}</div><div class="sub mono">IMEI ${p.id}</div>
+  <div style="margin:6px 0">${t("ofSold", sb(p.owner), sb(p.loc))}</div>
+  ${n == null && canSeeNlc() ? `<div class="sub neg">${t("noNlcSale")}</div>` : n != null && can("nlc") ? `<div class="sub">NLC ${inr(n)}</div>` : ""}
+  <label class="fl">${t("rate")}</label><input class="in" id="sr" type="number" inputmode="numeric" value="${e ? e.rate : ""}" oninput="pv()">
+  <div class="mh">${t("howPaid")}</div><div id="pl"></div>
+  <div class="seg">${PMK.map(m => `<button onclick="addPay('${m}')">+ ${t(m)}</button>`).join("")}</div>
+  <div class="g2"><div><label class="fl">${t("date")}</label><input class="in" id="sd" type="date" value="${e ? e.date : today()}"></div><div><label class="fl">${t("customer")}</label><input class="in" id="sc" value="${e ? esc(e.cust || "") : ""}"></div></div>
+  <div id="pvx"></div>
+  <div class="g2"><button class="btn o w2" onclick="saleCtx=null;draw()">${t("cancel")}</button><button class="btn w2" id="ss" onclick="saveSale()">${e ? t("saveEdit") : t("saveSale")}</button></div></div>`;
+  plDraw(); box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function addPay(m) { const p = saleCtx.p; saleCtx.pays.push({ m, a: "", to: m === "cash" ? p.loc : p.owner, co: m === "fin" ? FIN[0] : "", dbd: "", charge: "" }); plDraw(); }
+function plDraw() {
+  const L = saleCtx.pays, lb = { cash: "toCash", upi: "toUpi", card: "toCard", fin: "toFin" };
+  $("#pl").innerHTML = L.map((x, i) => `<div class="pl"><div style="display:flex;justify-content:space-between;align-items:center"><b>${t(x.m)}</b><button class="btn o s" onclick="saleCtx.pays.splice(${i},1);plDraw()">✕</button></div>
+  <div class="g2"><div><label class="fl">${t("amount")}</label><input class="in" type="number" inputmode="numeric" value="${x.a}" oninput="saleCtx.pays[${i}].a=this.value;pv()"></div>
+  <div><label class="fl">${t(lb[x.m])}</label><select class="in" onchange="saleCtx.pays[${i}].to=this.value;pv()">${SH.map(s => `<option value="${s}" ${x.to === s ? "selected" : ""}>${SHN[s]}</option>`).join("")}</select></div></div>
+  ${x.m === "card" ? `<label class="fl">${t("charge")}</label><input class="in" type="number" inputmode="numeric" value="${x.charge || ""}" oninput="saleCtx.pays[${i}].charge=this.value;pv()">` : ""}
+  ${x.m === "fin" ? `<div class="g2"><div><label class="fl">${t("finCo")}</label><select class="in" onchange="saleCtx.pays[${i}].co=this.value">${FIN.map(c => `<option ${x.co === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div><div><label class="fl">${t("dbd")}</label><input class="in" type="number" inputmode="numeric" value="${x.dbd || ""}" oninput="saleCtx.pays[${i}].dbd=this.value;pv()"></div></div><div class="sub">${t("finNote")}</div>` : ""}</div>`).join("");
+  pv();
+}
+function curSale() {
+  const p = saleCtx.p;
+  return { imei: p.id, brand: p.brand, model: p.model, owner: p.owner, seller: p.loc, rate: +($("#sr") || {}).value || 0,
+    pays: saleCtx.pays.filter(x => +x.a > 0).map(x => { const o = { m: x.m, a: +x.a, to: x.to }; if (x.m === "card") o.charge = +x.charge || 0; if (x.m === "fin") { o.co = x.co || FIN[0]; o.dbd = +x.dbd || 0; o.got = !!x.got; } return o; }) };
+}
+function pv() {
+  const s = curSale(), paid = s.pays.reduce((a, x) => a + x.a, 0), d = s.rate - paid;
+  let h = `<div class="pv">`;
+  h += s.rate ? (Math.abs(d) < 1 ? `<div class="pos"><b>${t("paidFull")}</b></div>` : `<div class="neg"><b>${t("diff", inr(d))}</b></div>`) : `<div class="sub">${t("fillRate")}</div>`;
+  if (s.rate && Math.abs(d) < 1 && canSeeNlc()) {
+    const n = nlcOf(s.imei), pr = profitOf(s, n);
+    if (can("profit") && pr != null) h += `<div class="it"><span>${t("profitOf", SHN[s.seller])}</span><b class="${pr >= 0 ? "pos" : "neg"}">${inr(pr)}</b></div>`;
+    if (can("hisab")) {
+      if (n == null) h += `<div class="sub">${t("balAfterNlc")}</div>`;
+      else {
+        const b = balOf(s, n);
+        h += `<div class="it"><span>${t("reached", SHN[s.owner])}</span><b>${inr(reached(s))}</b></div><div class="it"><span>NLC</span><b>${inr(n)}</b></div>`;
+        h += `<div style="font-weight:700;margin-top:6px">${Math.abs(b) < 1 ? t("noBal") : b > 0 ? t("owes", SHN[s.seller], SHN[s.owner]) + " " + inr(b) : t("owes", SHN[s.owner], SHN[s.seller]) + " " + inr(-b)}</div>`;
+      }
+    }
+  }
+  $("#pvx").innerHTML = h + `</div>`;
+}
+async function saveSale() {
+  const s = curSale(); if (!s.rate) return toast(t("needRate")); if (!s.pays.length) return toast(t("needPay"));
+  if (Math.abs(s.rate - s.pays.reduce((a, x) => a + x.a, 0)) > .5) return toast(t("sumRate"));
+  s.date = $("#sd").value || today(); s.cust = $("#sc").value.trim();
+  const btn = $("#ss"); btn.disabled = true; toast(t("saving"), 20000);
+  const e = saleCtx.edit;
+  try {
+    if (e) {
+      await FB.updateDoc(D("sales", e.id), { rate: s.rate, pays: s.pays, date: s.date, cust: s.cust, editedBy: emailKey(), editedAt: Date.now() });
+    } else {
+      const sid = s.imei + "_" + Date.now();
+      s.by = emailKey(); s.byName = ME.name || emailKey(); s.at = Date.now();
+      await FB.runTransaction(db, async tr => {
+        const pr = D("phones", s.imei), px = await tr.get(pr);
+        if (!px.exists() || px.data().st !== "in") throw new Error("SOLD");
+        tr.set(D("sales", sid), s);
+        tr.update(pr, { st: "sold", saleId: sid, hist: FB.arrayUnion([s.date, "Sold · " + s.seller + " · " + inr(s.rate) + " · " + emailKey()].join(" | ")) });
+      });
+    }
+    saleCtx = null; toast(t("saleSaved")); go("home");
+  } catch (x) { btn.disabled = false; toast(x && x.message === "SOLD" ? t("alreadySold") : t("failed"), 6000); }
+}
+function editSale(id) {
+  if (!can("edit")) return; const s = S.find(x => x.id === id); if (!s) return;
+  saleCtx = { p: { id: s.imei, brand: s.brand, model: s.model, owner: s.owner, loc: s.seller }, pays: (s.pays || []).map(x => ({ ...x, a: String(x.a) })), edit: s };
+  tab = "sale"; draw();
+}
+async function cancelSale(id) {
+  if (!can("edit") || !confirm(t("cancelQ"))) return; const s = S.find(x => x.id === id); if (!s) return;
+  try {
+    const b = FB.writeBatch(db); b.delete(D("sales", id));
+    b.update(D("phones", s.imei), { st: "in", saleId: FB.deleteField(), hist: FB.arrayUnion([today(), "Sale cancelled · " + emailKey()].join(" | ")) });
+    await b.commit(); toast(t("cancelled"));
+  } catch (e) { toast(t("failed")); }
+}
+
+/* =========================================================
+   13) ACCOUNTS (hisab)
+   ========================================================= */
+function vHisab() {
+  if (!can("hisab")) return `<div class="em">${t("noAccess")}</div>`;
+  const L = [...S].sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.at || 0) - (a.at || 0));
+  return `<div class="card">${netLine()}<div class="sub" style="margin-top:6px">${t("fromAll")}</div></div>
+  ${isAdmin() ? `<div class="g2" style="margin-bottom:10px"><button class="btn w2" onclick="settle()">💸 ${t("settleBtn")}</button><button class="btn o w2" onclick="stmt()">⬇ CSV</button></div>` : ""}
+  <div class="card"><b>${t("perSale")}</b><div class="sub">${t("rule")}</div>
+  ${L.map(s => `<div class="it"><div style="min-width:0"><b>${esc(s.model)}</b> <span class="sub">${s.date}</span><div class="sub">${t("soldBy", sb(s.owner), sb(s.seller))} · NLC ${nlcOf(s.imei) == null ? "—" : inr(nlcOf(s.imei))} · ${t("reached", s.owner)} ${inr(reached(s))}</div></div><div style="text-align:right;white-space:nowrap">${balTag(s)}</div></div>`).join("") || `<div class="em">${t("noneYet")}</div>`}</div>
+  <div class="card"><b>${t("settleHist")}</b>${X.map(x => `<div class="it"><div><b>${t("paidTo", SHN[x.from], SHN[x.to])} · ${inr(x.amt)}</b><div class="sub">${x.date} · ${esc(x.mode)}${x.note ? " · " + esc(x.note) : ""} · ${esc(x.by)}</div></div>${isAdmin() ? `<button class="btn o s" onclick="delSettle('${x.id}')">✕</button>` : ""}</div>`).join("") || `<div class="sub">${t("noneYet")}</div>`}</div>`;
+}
+function settle() {
+  const n = net(), from = n >= 0 ? "Zone" : "Best";
+  sheet(`<div style="font-weight:700;font-size:17px">${t("settleBtn")}</div>
+  <label class="fl">${t("whoPaid")}</label><select class="in" id="xf">${SH.map(s => `<option value="${s}" ${s === from ? "selected" : ""}>${t("paidTo", SHN[s], SHN[other(s)])}</option>`).join("")}</select>
+  <div class="g2"><div><label class="fl">${t("amount")}</label><input class="in" id="xa" type="number" inputmode="numeric" value="${Math.round(Math.abs(n)) || ""}"></div>
+  <div><label class="fl">${t("mode")}</label><select class="in" id="xm"><option value="Cash">${t("cash")}</option><option value="UPI">UPI</option><option value="Bank">${t("bank")}</option></select></div></div>
+  <div class="g2"><div><label class="fl">${t("date")}</label><input class="in" id="xd" type="date" value="${today()}"></div><div><label class="fl">${t("note")}</label><input class="in" id="xn"></div></div>
+  <div class="g2"><button class="btn o w2" onclick="closeS()">${t("cancel")}</button><button class="btn w2" onclick="settleDo()">${t("save")}</button></div>`);
+}
+async function settleDo() {
+  const a = +$("#xa").value; if (!(a > 0)) return toast(t("needPay")); const f = $("#xf").value;
+  try { await FB.addDoc(COL("settlements"), { from: f, to: other(f), amt: a, date: $("#xd").value || today(), mode: $("#xm").value, note: $("#xn").value.trim(), by: emailKey(), at: Date.now() }); closeS(); toast(t("settleSaved")); }
+  catch (e) { toast(t("failed")); }
+}
+async function delSettle(id) { if (!confirm(t("delQ"))) return; try { await FB.deleteDoc(D("settlements", id)); } catch (e) { toast(t("failed")); } }
+function stmt() {
+  const rows = [["Date", "Type", "IMEI", "Model", "Stock of", "Sold by", "Rate", "NLC", "Reached owner", "Seller owes owner", "Payments", "Entered by"]];
+  S.forEach(s => rows.push([s.date, "Sale", '="' + s.imei + '"', s.brand + " " + s.model, s.owner, s.seller, s.rate, nlcOf(s.imei) ?? "", reached(s), balOf(s) ?? "NLC pending", (s.pays || []).map(x => x.m + ":" + x.a + "@" + x.to + (x.charge ? " chg " + x.charge : "") + (x.dbd ? " dbd " + x.dbd : "")).join(" | "), s.by]));
+  X.forEach(x => rows.push([x.date, "Settlement", "", "", "", "", "", "", "", x.from + " paid " + x.to + " " + x.amt, x.mode + (x.note ? " " + x.note : ""), x.by]));
+  rows.splice(1, rows.length, ...rows.slice(1).sort((a, b) => String(a[0]).localeCompare(String(b[0]))));
+  rows.push([], ["Net", net() > 0 ? "Zone owes Best" : "Best owes Zone", Math.abs(Math.round(net()))]);
+  dl("best-zone-statement-" + today() + ".csv", rows);
+}
+
+/* =========================================================
+   14) REPORTS
+   ========================================================= */
+let rTab = "brand", rMonth = today().slice(0, 7), rDay = today();
+function vRep() {
+  if (!can("reports")) return `<div class="em">${t("noAccess")}</div>`;
+  const seg = `<div class="seg" style="margin-bottom:10px">${[["brand", "rBrand"], ["who", "rWho"], ["age", "rAge"], ["close", "rClose"], ["people", "rPeople"], ["fin", "rFin"]].map(([k, l]) => `<button class="${rTab === k ? "on" : ""}" onclick="rTab='${k}';draw()">${t(l)}</button>`).join("")}</div>`;
+  return seg + ({ brand: rBrand, who: rWho, age: rAge, close: rClose, people: rPeople, fin: rFin })[rTab]();
+}
+const monthPick = () => `<div class="row" style="margin-bottom:8px"><span class="sub">${t("month")}</span><input class="in" type="month" value="${rMonth}" onchange="rMonth=this.value;draw()" style="max-width:180px;margin:0"></div>`;
+function rBrand() {
+  const B = {}, g = (b, m) => ((B[b] = B[b] || {})[m] = B[b][m] || { sB: 0, sZ: 0, n: 0, rev: 0, pr: 0 });
+  P.forEach(p => g(p.brand, p.model)[p.owner === "Best" ? "sB" : "sZ"]++);
+  S.filter(s => (s.date || "").startsWith(rMonth)).forEach(s => { const o = g(s.brand, s.model); o.n++; o.rev += s.rate; o.pr += profitOf(s) || 0; });
+  const showP = can("profit");
+  return monthPick() + (Object.keys(B).sort().map(b => {
+    const ms = Object.entries(B[b]).sort(), T = ms.reduce((a, [, o]) => ({ s: a.s + o.sB + o.sZ, n: a.n + o.n, pr: a.pr + o.pr }), { s: 0, n: 0, pr: 0 });
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:16px">${esc(b)}</b><span class="sub">${t("inStock")} ${T.s} · ${t("soldN")} ${T.n}${showP ? " · " + t("profit") + " " + inr(T.pr) : ""}</span></div>
+    <div class="tb"><table><tr><th>${t("model")}</th><th>${t("stockB")}</th><th>${t("stockZ")}</th><th>${t("soldN")}</th><th>${t("avgRate")}</th>${showP ? `<th>${t("profit")}</th>` : ""}</tr>
+    ${ms.map(([m, o]) => `<tr><td>${esc(m)}</td><td>${o.sB}</td><td>${o.sZ}</td><td>${o.n}</td><td>${o.n ? inr(o.rev / o.n) : "—"}</td>${showP ? `<td class="${o.pr >= 0 ? "pos" : "neg"}">${inr(o.pr)}</td>` : ""}</tr>`).join("")}</table></div></div>`;
+  }).join("") || `<div class="em">${t("noneYet")}</div>`);
+}
+function rWho() {
+  const part = (own, sel) => { const L = S.filter(s => s.owner === own && s.seller === sel && (s.date || "").startsWith(rMonth)).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    return `<div class="card"><b>${t("soldBy", SHN[own], SHN[sel])}</b> <span class="bd">${L.length}</span> <span class="sub">${t("value")} ${inr(L.reduce((a, s) => a + s.rate, 0))}</span>
+    ${L.map(s => `<div class="it"><div><b>${esc(s.brand)} ${esc(s.model)}</b><div class="sub">${s.date} · <span class="mono">${s.imei}</span> · ${esc(s.byName || s.by)}</div></div><div style="text-align:right"><div>${inr(s.rate)}</div>${canSeeNlc() ? `<div class="sub">NLC ${nlcOf(s.imei) == null ? "—" : inr(nlcOf(s.imei))}</div>` : ""}</div></div>`).join("") || `<div class="sub">${t("noneYet")}</div>`}</div>`; };
+  return monthPick() + part("Best", "Zone") + part("Zone", "Best");
+}
+function rAge() {
+  const L = [...P].sort((a, b) => age(b.date) - age(a.date));
+  return `<div class="card"><div class="sub">${t("red15")}</div>${L.map(p => `<div class="it"><div><b>${esc(p.brand)} ${esc(p.model)}</b><div class="sub"><span class="mono">${p.id}</span> · ${t("ofIn", p.owner, p.loc)}</div></div><span class="bd ${age(p.date) >= 15 ? "r" : ""}">${t("days", age(p.date))}</span></div>`).join("") || `<div class="sub">${t("noneYet")}</div>`}</div>`;
+}
+function rClose() {
+  const L = S.filter(s => s.date === rDay), o = {}; SH.forEach(s => o[s] = { cash: 0, upi: 0, card: 0, fin: 0 });
+  L.forEach(s => (s.pays || []).forEach(p => o[p.to][p.m] += p.a));
+  return `<div class="row" style="margin-bottom:8px"><span class="sub">${t("date")}</span><input class="in" type="date" value="${rDay}" onchange="rDay=this.value;draw()" style="max-width:180px;margin:0"></div>
+  <div class="card"><div class="tb"><table><tr><th></th><th>${t("cash")}</th><th>UPI</th><th>${t("card")}</th><th>${t("fin")}</th></tr>${SH.map(s => `<tr><td><b>${SHN[s]}</b></td><td>${inr(o[s].cash)}</td><td>${inr(o[s].upi)}</td><td>${inr(o[s].card)}</td><td>${inr(o[s].fin)}</td></tr>`).join("")}</table></div><div class="sub" style="margin-top:6px">${t("salesN")}: ${L.length}</div></div>`;
+}
+function rPeople() {
+  const c = {}; S.filter(s => (s.date || "").startsWith(rMonth)).forEach(s => { const k = s.byName || s.by; const o = c[k] = c[k] || { n: 0, r: 0 }; o.n++; o.r += s.rate; });
+  return monthPick() + `<div class="card"><div class="tb"><table><tr><th>${t("name")}</th><th>${t("salesN")}</th><th>${t("value")}</th></tr>${Object.entries(c).sort((a, b) => b[1].n - a[1].n).map(([k, o]) => `<tr><td>${esc(k)}</td><td>${o.n}</td><td>${inr(o.r)}</td></tr>`).join("")}</table></div></div>`;
+}
+function rFin() {
+  const L = []; S.forEach(s => (s.pays || []).forEach((p, i) => { if (p.m === "fin" && !p.got) L.push({ s, p, i }); }));
+  L.sort((a, b) => (a.s.date || "").localeCompare(b.s.date || ""));
+  return `<div class="card">${L.map(({ s, p, i }) => `<div class="it"><div><b>${esc(p.co)} · ${inr(p.a - (p.dbd || 0))}</b><div class="sub">${s.date} · ${esc(s.model)} · <span class="mono">${s.imei}</span> · ${t("toFin")}: ${p.to}</div></div><div style="text-align:right"><span class="bd ${age(s.date) >= 15 ? "r" : ""}">${t("days", age(s.date))}</span>${can("hisab") ? `<div style="margin-top:4px"><button class="btn o s" onclick="finGot('${s.id}',${i})">${t("received")}</button></div>` : ""}</div></div>`).join("") || `<div class="sub">${t("noneYet")}</div>`}</div>`;
+}
+async function finGot(id, i) {
+  const s = S.find(x => x.id === id); if (!s) return; const pays = s.pays.map((p, j) => j === i ? { ...p, got: true, gotOn: today() } : p);
+  try { await FB.updateDoc(D("sales", id), { pays }); toast(t("receivedOk")); } catch (e) { toast(t("failed")); }
+}
+
+/* =========================================================
+   15) MORE: profile, team, catalog, backup
+   ========================================================= */
+const PERMS = [["entry", "pEntry"], ["nlc", "pNlc"], ["profit", "pProfit"], ["ret", "pRet"], ["edit", "pEdit"], ["hisab", "pHisab"], ["reports", "pRep"]];
+function vMe() {
+  let h = `<div class="card"><div class="lb">${t("profile")}</div><div style="font-weight:600;margin:2px 0 6px">${esc(USER.email)}</div><span class="bd g">${t(ME.role)}</span>${ME.role !== "admin" ? " " + sb(ME.shop) : ""}</div>
+  <div class="card"><b>${t("language")}</b><div class="seg" style="margin-top:8px"><button class="${LANG === "en" ? "on" : ""}" onclick="setLang('en')">English</button><button class="${LANG === "hi" ? "on" : ""}" onclick="setLang('hi')">हिंदी</button></div></div>`;
+  if (isAdmin()) {
+    h += `<div class="card"><b>${t("team")}</b><p class="sub" style="margin:4px 0 8px">${t("teamNote")}</p>
+    <input class="in" id="te" type="email" placeholder="${t("email")}"><input class="in" id="tn" placeholder="${t("name")}">
+    <div class="g2"><select class="in" id="tr"><option value="admin">${t("admin")}</option><option value="manager" selected>${t("manager")}</option><option value="promoter">${t("promoter")}</option></select><select class="in" id="ts">${SH.map(s => `<option value="${s}">${SHN[s]}</option>`).join("")}</select></div>
+    <button class="btn w2" onclick="addUser()">${t("add")}</button>
+    ${TEAM.map(u => `<div class="card" style="margin:10px 0 0;background:var(--bg)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="min-width:0"><b>${esc(u.name || u.e)}</b><div class="sub" style="word-break:break-all">${esc(u.e)}</div></div>${u.e !== emailKey() ? `<button class="btn o s" onclick="rmUser('${esc(u.e)}')">${t("remove")}</button>` : ""}</div>
+      <div class="g2" style="margin-top:6px"><select class="in" onchange="setUser('${esc(u.e)}',{role:this.value})" ${u.e === emailKey() ? "disabled" : ""}>${["admin", "manager", "promoter"].map(r => `<option value="${r}" ${u.role === r ? "selected" : ""}>${t(r)}</option>`).join("")}</select><select class="in" onchange="setUser('${esc(u.e)}',{shop:this.value})">${SH.map(s => `<option value="${s}" ${u.shop === s ? "selected" : ""}>${SHN[s]}</option>`).join("")}</select></div>
+      ${u.role === "admin" ? `<div class="sub">${t("adminNote")}</div>` : u.role === "promoter" ? `<div class="sub">${t("promoNote")}</div>` : PERMS.map(([k, l]) => `<label class="pm"><input type="checkbox" ${u.perms && u.perms[k] ? "checked" : ""} onchange="setPerm('${esc(u.e)}','${k}',this.checked)">${t(l)}</label>`).join("")}</div>`).join("")}</div>
+    <div class="card"><b>${t("catalog")}</b>${brands().map(b => `<div class="mh">${esc(b)}</div><div>${(CAT[b] || []).slice().sort().map(m => `<span class="chip">${esc(m)}<b onclick="rmModel('${esc(b)}','${esc(m)}')">✕</b></span>`).join("")}<button class="btn o s" onclick="newModel('${esc(b)}')">${t("newX")}</button></div>`).join("")}<button class="btn o w2" style="margin-top:10px" onclick="newBrand()">${t("newX")} ${t("brand")}</button></div>
+    <div class="card"><b>${t("finList")}</b><div style="margin-top:6px">${FIN.map(c => `<span class="chip">${esc(c)}<b onclick="rmFin('${esc(c)}')">✕</b></span>`).join("")}</div><div class="row"><input class="in" id="fn" placeholder="${t("finCo")}"><button class="btn s" style="margin:4px 0 8px" onclick="addFin()">${t("add")}</button></div></div>
+    <div class="card"><b>${t("backup")}</b><div class="g2" style="margin-top:8px"><button class="btn" onclick="stmt()">${t("bkSales")}</button><button class="btn o" onclick="bkStock()">${t("bkStock")}</button></div></div>`;
+  }
+  h += `${deferredInstall ? `<button class="btn w2" style="margin-bottom:10px" onclick="inst()">${t("install")}</button>` : ""}<button class="btn o w2" onclick="logout()">${t("logout")}</button>`;
+  return h;
+}
+async function addUser() {
+  const e = ($("#te").value || "").trim().toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(e)) return toast(t("badEmail"));
+  try { await FB.setDoc(D("users", e), { role: $("#tr").value, shop: $("#ts").value, name: $("#tn").value.trim(), perms: { entry: true }, at: Date.now() }); toast(t("saved")); }
+  catch (x) { toast(t("failed")); }
+}
+async function setUser(e, d) { try { await FB.updateDoc(D("users", e), d); } catch (x) { toast(t("failed")); } }
+async function setPerm(e, k, v) { try { await FB.updateDoc(D("users", e), { ["perms." + k]: v }); } catch (x) { toast(t("failed")); } }
+async function rmUser(e) { if (!confirm(t("delQ") + " " + e)) return; try { await FB.deleteDoc(D("users", e)); } catch (x) { toast(t("failed")); } }
+async function rmModel(b, m) { if (!confirm(t("delQ") + " " + m)) return; try { await FB.setDoc(D("settings", "catalog"), { brands: { [b]: FB.arrayRemove(m) } }, { merge: true }); } catch (x) { toast(t("failed")); } }
+async function addFin() { const n = ($("#fn").value || "").trim(); if (!n || FIN.includes(n)) return; FIN = [...FIN, n]; try { await FB.setDoc(D("settings", "fin"), { list: FIN }); draw(); } catch (x) { toast(t("failed")); } }
+async function rmFin(c) { if (!confirm(t("delQ") + " " + c)) return; FIN = FIN.filter(x => x !== c); try { await FB.setDoc(D("settings", "fin"), { list: FIN }); draw(); } catch (x) { toast(t("failed")); } }
+function bkStock() { dl("best-zone-stock-" + today() + ".csv", [["IMEI", "Brand", "Model", "Colour", "Stock of", "Lying in", "Date", "Days", "NLC"], ...P.map(p => ['="' + p.id + '"', p.brand, p.model, p.color || "", p.owner, p.loc, p.date, age(p.date), nlcOf(p.id) ?? ""])]); }
+function inst() { if (!deferredInstall) return; deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; draw(); }); }
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; if (tab === "me") draw(); });
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+
+/* =========================================================
+   16) BARCODE SCAN (Chrome on Android)
+   ========================================================= */
+let scanStream = null, scanTimer = null;
+async function scan(cb, multi) {
+  if (!("BarcodeDetector" in window)) return toast(t("noScan"));
+  try { scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }); } catch (e) { return toast(t("camNo")); }
+  sheet(`<div style="font-weight:700">${t("scanHold")}</div><video id="sv" playsinline autoplay muted style="width:100%;border-radius:12px;margin-top:10px;background:#000"></video><div id="sl" class="sub"></div><button class="btn o w2" style="margin-top:12px" onclick="closeS()">${t("close")}</button>`);
+  const v = $("#sv"); v.srcObject = scanStream; const det = new BarcodeDetector({ formats: ["code_128", "code_39", "ean_13", "itf", "qr_code"] });
+  let last = "";
+  scanTimer = setInterval(async () => {
+    try { for (const b of await det.detect(v)) { const m = cleanImei(b.rawValue); if (m && m !== last) { last = m; if (navigator.vibrate) navigator.vibrate(60); if (multi) { cb(m); $("#sl").textContent = "✓ " + m; } else { stopScan(); closeS(); cb(m); } return; } } } catch (e) {}
+  }, 350);
+}
+function stopScan() { clearInterval(scanTimer); if (scanStream) scanStream.getTracks().forEach(x => x.stop()); scanStream = null; }
+
+draw();
+</script>
+
+<script type="module">
+// Firebase JS SDK from Google's CDN. Version checked: 13.4.0 (Nov 2026).
+const V = "13.4.0";
+const app = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+const au = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+window.FB = { ...app, ...au, ...fs };
+window.dispatchEvent(new Event("fb-ready"));
+</script>
+</body>
+</html>
