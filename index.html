@@ -125,7 +125,7 @@ const TX = {
   nothing: ["Nothing found", "कुछ नहीं मिला"], days: ["{0} days", "{0} दिन"], nlcPend: ["NLC pending", "NLC बाकी"],
   ofIn: ["{0}'s · in {1}", "{0} का · {1} में"],
   history: ["History", "इतिहास"], saveNlc: ["Save NLC", "NLC सेव करें"], nlcRs: ["NLC ₹", "NLC ₹"],
-  giveBack: ["Return unsold to {0}", "बिना बिके {0} को लौटाएँ"], sellThis: ["Sell this", "इसे बेचें"], close: ["Close", "बंद करें"],
+  giveBack: ["Return unsold to {0}", "बिना बिके {0} को लौटाएँ"], sellThis: ["Sell this", "इसे बेचें"], editStock: ["Edit stock", "स्टॉक सुधारें"], deleteStock: ["Delete stock", "स्टॉक हटाएँ"], close: ["Close", "बंद करें"],
   giveBackQ: ["Return this phone? It leaves the list and creates no balance.", "यह फ़ोन लौटाएँ? लिस्ट से हट जाएगा, कोई हिसाब नहीं बनेगा।"],
   returned: ["Returned", "लौटाया"], nlcSaved: ["NLC saved", "NLC सेव हुई"], badNlc: ["Enter a valid NLC", "सही NLC भरें"],
   // entry
@@ -188,7 +188,7 @@ const TX = {
   pEntry: ["Record stock in", "माल आया दर्ज करना"], pNlc: ["Add and see NLC", "NLC डालना और देखना"], pProfit: ["See profit", "प्रॉफ़िट देखना"],
   pRet: ["Return unsold phones", "बिना बिका फ़ोन लौटाना"], pEdit: ["Edit / cancel sales", "सेल सुधारना / रद्द करना"],
   pHisab: ["See accounts", "हिसाब देखना"], pRep: ["See reports", "रिपोर्ट देखना"],
-  catalog: ["Brands and models", "ब्रांड और मॉडल"], finList: ["Finance companies", "फाइनेंस कंपनियाँ"],
+  catalog: ["Brands and models", "ब्रांड और मॉडल"], catalogPro: ["Product / Model Management", "प्रोडक्ट / मॉडल मैनेजमेंट"], finList: ["Finance companies", "फाइनेंस कंपनियाँ"],
   backup: ["Backup", "बैकअप"], bkSales: ["All sales CSV", "सारी सेल CSV"], bkStock: ["Stock CSV", "स्टॉक CSV"],
   install: ["Install app on phone", "फ़ोन में ऐप इंस्टॉल करें"], language: ["Language", "भाषा"],
   editSale: ["Edit", "सुधारें"], cancelSale: ["Cancel sale", "सेल रद्द करें"],
@@ -456,8 +456,8 @@ function lst() {
     return `<div class="gh"><span>${esc(b)}</span><span class="bd">${cnt}</span></div><div class="card" style="padding:4px 14px">` +
       Object.keys(g[b]).sort().map(m => `<div class="mh">${esc(m)} · ${g[b][m].length}</div>` + g[b][m].map(p => {
         const n = nlcOf(p.id), a = age(p.date);
-        return `<div class="it" onclick="phone('${p.id}')" style="cursor:pointer"><div><div class="mono">${p.id}</div><div class="sub">${esc(p.color || "")}${p.color ? " · " : ""}<span class="${a >= 15 ? "neg" : ""}">${t("days", a)}</span></div></div>
-        <div style="text-align:right">${t("ofIn", sb(p.owner), sb(p.loc))}${canSeeNlc() ? (n == null ? `<div><span class="bd r">${t("nlcPend")}</span></div>` : `<div class="sub">NLC ${inr(n)}</div>`) : ""}</div></div>`;
+        return `<div class="it"><div style="min-width:0;flex:1;cursor:pointer" onclick="phone('${p.id}')"><div class="mono">${p.id}</div><div class="sub">${esc(p.color || "")}${p.color ? " · " : ""}<span class="${a >= 15 ? "neg" : ""}">${t("days", a)}</span></div><div class="sub">${t("ofIn", sb(p.owner), sb(p.loc))}</div></div>
+        <div style="text-align:right;min-width:112px">${canSeeNlc() ? (n == null ? `<div><span class="bd r">${t("nlcPend")}</span></div>` : `<div class="sub">NLC ${inr(n)}</div>`) : ""}<button class="btn s" style="margin-top:5px" onclick="event.stopPropagation();sellImei('${p.id}')">🛒 ${t("sellThis")}</button>${isAdmin() ? `<div style="margin-top:4px"><button class="btn o s" onclick="event.stopPropagation();editStock('${p.id}')">✏️</button> <button class="btn o s" onclick="event.stopPropagation();deleteStock('${p.id}')">🗑️</button></div>` : ""}</div></div>`;
       }).join("")).join("") + `</div>`;
   }).join("");
 }
@@ -470,8 +470,25 @@ function phone(id) {
   ${can("nlc") ? `<label class="fl">${t("nlcRs")}</label><input class="in" id="pn" type="number" inputmode="numeric" value="${nlcOf(id) ?? ""}"><button class="btn w2" onclick="setNlc('${id}')">${t("saveNlc")}</button>` : ""}
   <button class="btn o w2" style="margin-top:8px" onclick="closeS();sellImei('${id}')">${t("sellThis")}</button>
   ${can("ret") ? `<button class="btn o w2" style="margin-top:8px" onclick="giveBack('${id}')">${t("giveBack", SHN[p.owner])}</button>` : ""}
+  ${isAdmin() ? `<div class="g2" style="margin-top:8px"><button class="btn o w2" onclick="editStock('${id}')">✏️ ${t("editStock")}</button><button class="btn r w2" onclick="deleteStock('${id}')">🗑️ ${t("deleteStock")}</button></div>` : ""}
   <button class="btn o w2" style="margin-top:8px" onclick="closeS()">${t("close")}</button>`);
 }
+async function editStock(id) {
+  const p = P.find(x => x.id === id); if (!p || !isAdmin()) return;
+  const b = prompt("Brand", p.brand || ""); if (b === null) return;
+  const m = prompt("Model", p.model || ""); if (m === null) return;
+  const c = prompt("Colour", p.color || ""); if (c === null) return;
+  const d = prompt("Date (YYYY-MM-DD)", p.date || today()); if (d === null) return;
+  const o = prompt("Stock owner (Best/Zone)", p.owner || "Best"); if (o === null || !SH.includes(o)) return toast("Invalid shop");
+  try { await FB.updateDoc(D("phones", id), { brand: b.trim(), model: m.trim(), color: c.trim(), date: d.trim(), owner: o, loc: other(o), editedBy: emailKey(), editedAt: Date.now(), hist: FB.arrayUnion([today(), "Edited by Admin · " + emailKey()].join(" | ")) }); closeS(); toast(t("saved")); }
+  catch (e) { toast(t("failed")); }
+}
+async function deleteStock(id) {
+  if (!isAdmin()) return; const p = P.find(x => x.id === id); if (!p) return;
+  if (!confirm("Delete stock entry for IMEI " + id + "? This removes it from stock. Sales/cost history is not deleted.")) return;
+  try { await FB.deleteDoc(D("phones", id)); closeS(); toast(t("saved")); } catch (e) { toast(t("failed")); }
+}
+
 async function setNlc(id) {
   const v = +$("#pn").value; if (!(v > 0)) return toast(t("badNlc"));
   try { await FB.setDoc(D("costs", id), { nlc: v, at: Date.now(), by: emailKey(), hist: FB.arrayUnion({ v, at: today(), by: emailKey() }) }, { merge: true }); closeS(); toast(t("nlcSaved")); }
@@ -786,7 +803,7 @@ function vMe() {
     ${TEAM.map(u => `<div class="card" style="margin:10px 0 0;background:var(--bg)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="min-width:0"><b>${esc(u.name || u.e)}</b><div class="sub" style="word-break:break-all">${esc(u.e)}</div></div>${u.e !== emailKey() ? `<button class="btn o s" onclick="rmUser('${esc(u.e)}')">${t("remove")}</button>` : ""}</div>
       <div class="g2" style="margin-top:6px"><select class="in" onchange="setUser('${esc(u.e)}',{role:this.value})" ${u.e === emailKey() ? "disabled" : ""}>${["admin", "manager", "promoter"].map(r => `<option value="${r}" ${u.role === r ? "selected" : ""}>${t(r)}</option>`).join("")}</select><select class="in" onchange="setUser('${esc(u.e)}',{shop:this.value})">${SH.map(s => `<option value="${s}" ${u.shop === s ? "selected" : ""}>${SHN[s]}</option>`).join("")}</select></div>
       ${u.role === "admin" ? `<div class="sub">${t("adminNote")}</div>` : u.role === "promoter" ? `<div class="sub">${t("promoNote")}</div>` : PERMS.map(([k, l]) => `<label class="pm"><input type="checkbox" ${u.perms && u.perms[k] ? "checked" : ""} onchange="setPerm('${esc(u.e)}','${k}',this.checked)">${t(l)}</label>`).join("")}</div>`).join("")}</div>
-    <div class="card"><b>${t("catalog")}</b>${brands().map(b => `<div class="mh">${esc(b)}</div><div>${(CAT[b] || []).slice().sort().map(m => `<span class="chip">${esc(m)}<b onclick="rmModel('${esc(b)}','${esc(m)}')">✕</b></span>`).join("")}<button class="btn o s" onclick="newModel('${esc(b)}')">${t("newX")}</button></div>`).join("")}<button class="btn o w2" style="margin-top:10px" onclick="newBrand()">${t("newX")} ${t("brand")}</button></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${t("catalogPro")}</b><div class="sub">${t("catalog")}</div></div><span class="bd g">Admin</span></div><input class="in" style="margin-top:10px" placeholder="🔍 Search model" oninput="this.nextElementSibling.querySelectorAll('.modelRow').forEach(x=>x.style.display=x.textContent.toLowerCase().includes(this.value.toLowerCase())?'flex':'none')"><div>${brands().map(b => `<div class="card" style="margin:8px 0 0;background:var(--bg)"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(b)}</b><button class="btn o s" onclick="newModel('${esc(b)}')">＋ ${t("model")}</button></div><div style="margin-top:8px">${(CAT[b] || []).slice().sort().map(m => `<div class="modelRow" style="display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid var(--ln)"><span>📱 ${esc(m)}</span><button class="btn o s" onclick="rmModel('${esc(b)}','${esc(m)}')">🗑️</button></div>`).join("") || `<div class="sub" style="padding:8px 4px">No models added</div>`}</div></div>`).join("")}</div><button class="btn w2" style="margin-top:10px" onclick="newBrand()">＋ ${t("brand")}</button></div>
     <div class="card"><b>${t("finList")}</b><div style="margin-top:6px">${FIN.map(c => `<span class="chip">${esc(c)}<b onclick="rmFin('${esc(c)}')">✕</b></span>`).join("")}</div><div class="row"><input class="in" id="fn" placeholder="${t("finCo")}"><button class="btn s" style="margin:4px 0 8px" onclick="addFin()">${t("add")}</button></div></div>
     <div class="card"><b>${t("backup")}</b><div class="g2" style="margin-top:8px"><button class="btn" onclick="stmt()">${t("bkSales")}</button><button class="btn o" onclick="bkStock()">${t("bkStock")}</button></div></div>`;
   }
