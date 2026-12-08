@@ -247,7 +247,7 @@ const isAdmin = () => role() === "admin";
 function can(k) {
   if (!ME) return false;
   if (ME.role === "admin") return true;
-  if (ME.role === "promoter") return false;
+  if (ME.role === "promoter") return ["entry", "reports"].includes(k);
   return !!(ME.perms && ME.perms[k]);
 }
 const nlcOf = imei => C[imei] ? C[imei].nlc : null;
@@ -305,7 +305,7 @@ async function onAuth(u) {
   if (u && u.emailVerified) {
     try {
       const mine = await FB.getDoc(D("users", emailKey()));
-      if (mine.exists()) ME = mine.data();
+      if (mine.exists()) { const md = mine.data(); if (md.active === false) NOACCESS = true; else ME = md; }
       else {
         const setup = await FB.getDoc(D("meta", "setup"));
         if (!setup.exists()) {
@@ -325,14 +325,14 @@ async function onAuth(u) {
 
 function listen() {
   const er = () => toast(t("errLoad"));
-  unsubs.push(FB.onSnapshot(D("users", emailKey()), d => { if (d.exists()) { ME = d.data(); draw(); } else { ME = null; NOACCESS = true; draw(); } }, er));
+  unsubs.push(FB.onSnapshot(D("users", emailKey()), d => { if (d.exists() && d.data().active !== false) { ME = d.data(); NOACCESS = false; draw(); } else { ME = null; NOACCESS = true; draw(); } }, er));
   unsubs.push(FB.onSnapshot(FB.query(COL("phones"), FB.where("st", "==", "in")), s => { P = s.docs.map(d => ({ id: d.id, ...d.data() })); refresh(); }, er));
   unsubs.push(FB.onSnapshot(COL("sales"), s => { S = s.docs.map(d => ({ id: d.id, ...d.data() })); refresh(); }, er));
   unsubs.push(FB.onSnapshot(D("settings", "catalog"), d => { CAT = (d.exists() && d.data().brands) || {}; refresh(); }));
   unsubs.push(FB.onSnapshot(D("settings", "fin"), d => { const l = d.exists() && d.data().list; if (l && l.length) FIN = l; }));
   if (canSeeNlc()) unsubs.push(FB.onSnapshot(COL("costs"), s => { C = {}; s.docs.forEach(d => C[d.id] = d.data()); refresh(); }, er));
   if (can("hisab")) unsubs.push(FB.onSnapshot(FB.query(COL("settlements"), FB.orderBy("at", "desc")), s => { X = s.docs.map(d => ({ id: d.id, ...d.data() })); refresh(); }, er));
-  if (isAdmin()) unsubs.push(FB.onSnapshot(COL("users"), s => { TEAM = s.docs.map(d => ({ e: d.id, ...d.data() })).sort((a, b) => a.e < b.e ? -1 : 1); refresh(); }, er));
+  if (isAdmin()) unsubs.push(FB.onSnapshot(COL("users"), s => { TEAM = s.docs.map(d => ({ e: d.id, ...d.data() })).filter(u => u.active !== false).sort((a, b) => a.e < b.e ? -1 : 1); refresh(); }, er));
 }
 // redraw unless the user is typing in a form
 function refresh() { if (["entry", "sale"].includes(tab) && $("#keep")) return; draw(); }
@@ -812,12 +812,12 @@ function vMe() {
 }
 async function addUser() {
   const e = ($("#te").value || "").trim().toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(e)) return toast(t("badEmail"));
-  try { await FB.setDoc(D("users", e), { role: $("#tr").value, shop: $("#ts").value, name: $("#tn").value.trim(), perms: { entry: true }, at: Date.now() }); toast(t("saved")); }
+  try { await FB.setDoc(D("users", e.toLowerCase()), { role: $("#tr").value, shop: $("#ts").value, name: $("#tn").value.trim(), perms: { entry: true }, active: true, at: Date.now() }); toast(t("saved")); }
   catch (x) { toast(t("failed")); }
 }
-async function setUser(e, d) { try { await FB.updateDoc(D("users", e), d); } catch (x) { toast(t("failed")); } }
+async function setUser(e, d) { try { await FB.updateDoc(D("users", e.toLowerCase()), { ...d, active: true, updatedAt: Date.now() }); toast(t("saved")); } catch (x) { toast(t("failed")); } }
 async function setPerm(e, k, v) { try { await FB.updateDoc(D("users", e), { ["perms." + k]: v }); } catch (x) { toast(t("failed")); } }
-async function rmUser(e) { if (!confirm(t("delQ") + " " + e)) return; try { await FB.deleteDoc(D("users", e)); } catch (x) { toast(t("failed")); } }
+async function rmUser(e) { if (!confirm(t("delQ") + " " + e)) return; try { await FB.updateDoc(D("users", e.toLowerCase()), { active: false, disabledAt: Date.now(), disabledBy: emailKey() }); toast(t("saved")); } catch (x) { toast(t("failed")); } }
 async function rmModel(b, m) { if (!confirm(t("delQ") + " " + m)) return; try { await FB.setDoc(D("settings", "catalog"), { brands: { [b]: FB.arrayRemove(m) } }, { merge: true }); } catch (x) { toast(t("failed")); } }
 async function addFin() { const n = ($("#fn").value || "").trim(); if (!n || FIN.includes(n)) return; FIN = [...FIN, n]; try { await FB.setDoc(D("settings", "fin"), { list: FIN }); draw(); } catch (x) { toast(t("failed")); } }
 async function rmFin(c) { if (!confirm(t("delQ") + " " + c)) return; FIN = FIN.filter(x => x !== c); try { await FB.setDoc(D("settings", "fin"), { list: FIN }); draw(); } catch (x) { toast(t("failed")); } }
